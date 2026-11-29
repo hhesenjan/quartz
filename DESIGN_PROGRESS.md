@@ -1,5 +1,26 @@
 # Quartz V5 design review
 
+## Cycle 62 · Home greeting in body text
+
+“Hey, I’m Husenjan!” is a Markdown paragraph. Removing the Home-only `1.25em` rule lets it use the same Source Serif 4 weight of 425, line height and paragraph spacing as the biography. The gap below the greeting now measures 22px at all three widths. The [stylesheet](quartz/styles/custom.scss) and [type scale](DESIGN_SYSTEM.md) both use the ordinary paragraph treatment.
+
+Each screenshot shows the previous Home on the left and the updated Home on the right. Both captures use the same viewport and reduced-motion setting.
+
+| Viewport | Greeting size before → after | Light | Pure-black dark |
+| --- | --- | --- | --- |
+| Phone · 390 × 844 | 20.22 → 16.18px | [Comparison](design-evidence/home-greeting/390-light.webp) | [Comparison](design-evidence/home-greeting/390-dark.webp) |
+| Tablet · 900 × 900 | 21.81 → 17.45px | [Comparison](design-evidence/home-greeting/900-light.webp) | [Comparison](design-evidence/home-greeting/900-dark.webp) |
+| Desktop · 1440 × 900 | 22.5 → 18px | [Comparison](design-evidence/home-greeting/1440-light.webp) | [Comparison](design-evidence/home-greeting/1440-dark.webp) |
+
+| Independent reviewer | Decision and observations |
+| --- | --- |
+| Visual Design | **APPROVE.** Across the six pairs and both live previews, the greeting shared the biography’s left edge and type while the Home title retained its hierarchy. Checked the mobile Explorer, Search, global graph, Blog listing, Azure Machine Configuration article, TX-02 code and Back navigation. |
+| Responsive and Accessibility | **APPROVE.** Text contrast measured 17.50:1 in light mode and 19.26:1 on black. At 320 CSS pixels with a 32px browser default, the greeting wrapped to two lines without clipping or page overflow. Checked 2× visual zoom, keyboard focus, Explorer, Search, article navigation and graph behavior with normal and reduced motion. |
+| CSS and Quartz V5 | **APPROVE.** The compiled CSS lost only the two selectors for the greeting and its adjacent paragraph, totaling 222 bytes. All 162 HTML pages matched after normalizing the stylesheet filename. Confirmed the shared paragraph cascade, TX-02 code and Search, graph and navigation behavior in Chrome. |
+| Design Director | **APPROVE for local acceptance.** Independently inspected all six screenshot pairs and measured Home on both builds. The greeting matched the next paragraph across widths and themes. Accepted the change with the shared 22px paragraph gap. |
+
+Both production builds emitted 803 files. All 169 tests passed, as did SCSS formatting. The repository-wide type check reported the same baseline errors for `micromorph` and `remark-parse/lib` on both builds. Browser checks used headless Chrome. The three reviewers found no defects requiring correction.
+
 ## Cycle 61 · Seven-pixel image corners
 
 Article screenshots, certificates and embedded SVG diagrams now use a 7px radius. The previous 6px curve and the new curve are shown at the same scale, with corner close-ups for the 390, 900 and 1440px views. The difference is most visible where the Azure screenshot’s blue title bar meets the page background. The only change in the emitted stylesheet is the radius in the existing [image rule](quartz/styles/custom.scss). [Design system](DESIGN_SYSTEM.md) · [Light comparison](design-evidence/image-corners/seven-light.webp) · [Pure-black comparison](design-evidence/image-corners/seven-dark.webp)

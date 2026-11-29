@@ -11,7 +11,6 @@ The constrained article measure and underlined prose links draw on [Anthropic’
 | Long-form paragraphs, lists and ordinary quotes | Source Serif 4, 425 | Fluid 16–18px, 1.6 line height rounded to the nearest CSS pixel where supported. Maximum column 43rem. |
 | Article title | Source Serif 4, 450 | Scales with the header container, 28–44px, 1.12 line height. |
 | Article sections | Source Serif 4, 450 | H1 26–32px, H2 22–28px, H3 18–21px. H4–H6 use SN Pro semibold. |
-| Home introduction | Source Serif 4 | First greeting 1.25× body. The following paragraph shares its spacing. |
 | Archive titles | Source Serif 4, 500 | 16px on compact phone rows and approximately 17–19px on wider rows. Dates and tags use 14px SN Pro. |
 | Navigation, TOC and backlinks | SN Pro, 450–600 | 15px navigation text. The Explorer uses ink and a fill for the current page. In forced colors its current file or folder has an underline. The current contents link also uses weight. Keyboard focus has a separate outline. |
 | Metadata, captions and tables | SN Pro for UI and tables | 14px dates, tags, table text and captions. Article image captions inherit the article family. |
