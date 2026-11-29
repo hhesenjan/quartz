@@ -1,4 +1,5 @@
 import { mobileLayoutQuery } from "../mediaQueries"
+import { prepareMermaidViewer } from "./mermaidViewer"
 
 function revealInList(list: HTMLElement, row: HTMLElement, minimumVisible = row.offsetHeight) {
   if (!list.clientHeight || list.scrollHeight <= list.clientHeight) return
@@ -475,6 +476,11 @@ function refreshHighlights() {
   navigationHighlights = new AbortController()
   const { signal } = navigationHighlights
   watchCalloutSearchMatches(signal)
+  for (const expand of document.querySelectorAll<HTMLButtonElement>(
+    "article pre > .expand-button",
+  )) {
+    prepareMermaidViewer(expand, signal)
+  }
   // Native hash navigation fires popstate in the SPA. Move focus without rerendering the page.
   document.querySelector<HTMLAnchorElement>(".skip-to-content")?.addEventListener(
     "click",

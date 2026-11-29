@@ -1,5 +1,103 @@
 # Quartz V5 design review
 
+## Cycle 69 · Original Mermaid scale on opening and reset
+
+Expand and Reset center the drawing at the size it has in the article, scaling down when a smaller viewport requires it. The viewer tracks the inline placeholder when the reader changes the window size. Manual zoom and pan remain available. The 11 title and description pairs from cycle 68 were removed from the six articles at the author’s request. Their Markdown matches the version before those additions. [Viewer](quartz/components/scripts/mermaidViewer.ts) · [Styles](quartz/styles/custom.scss) · [Design system](DESIGN_SYSTEM.md#diagram-controls) · [Decision](DESIGN_DECISIONS.md#opening-scale-for-mermaid-diagrams)
+
+Each RSYSLOG pair shows cycle 68 on the left and cycle 69 on the right at the same reading position.
+
+| Viewport | Inline, light | Expanded, light | Inline, pure black | Expanded, pure black |
+| --- | --- | --- | --- | --- |
+| Phone, 390 × 844 | [Pair](design-evidence/mermaid-scale/390-light-inline.webp) | [Pair](design-evidence/mermaid-scale/390-light-expanded.webp) | [Pair](design-evidence/mermaid-scale/390-dark-inline.webp) | [Pair](design-evidence/mermaid-scale/390-dark-expanded.webp) |
+| Tablet, 900 × 900 | [Pair](design-evidence/mermaid-scale/900-light-inline.webp) | [Pair](design-evidence/mermaid-scale/900-light-expanded.webp) | [Pair](design-evidence/mermaid-scale/900-dark-inline.webp) | [Pair](design-evidence/mermaid-scale/900-dark-expanded.webp) |
+| Desktop, 1440 × 900 | [Pair](design-evidence/mermaid-scale/1440-light-inline.webp) | [Pair](design-evidence/mermaid-scale/1440-light-expanded.webp) | [Pair](design-evidence/mermaid-scale/1440-dark-inline.webp) | [Pair](design-evidence/mermaid-scale/1440-dark-expanded.webp) |
+
+Browser checks covered all 11 drawings at 390 × 844, 900 × 900, 1440 × 900 and 568 × 320. Across 132 open, zoom, pan, reset and dismiss cycles, each drawing opened at its article scale or the smaller available scale. Its midpoint was within 0.01 CSS pixels of the drawing area’s center. Close, Escape and backdrop dismissal each restored focus and the page position. Both builds emitted 805 files. All 169 tests, changed-source formatting and the whitespace check passed. The full type check still reports the two previously recorded declaration errors for `micromorph` and `remark-parse/lib`.
+
+| Independent review | Decision and evidence |
+| --- | --- |
+| Visual Design | **APPROVE.** Reviewed all 12 pairs and both previews. At 1440px the drawing opened at 506px wide, zoomed to 633px and returned to 506px on Reset. Checked both palettes, SN Pro button labels, TX-02 code, mobile navigation, Home graph, Search and Blog navigation. |
+| Responsive and Accessibility | **APPROVE.** Verified touch drag, keyboard pan, zoom, focus, dismissal and reduced motion. At 320px with doubled text, opening and Reset matched the 203 × 107px article drawing. Individual node text remained exposed in Chrome’s accessibility tree after removal of the authored summaries. |
+| CSS and Quartz V5 | **APPROVE.** All 11 diagrams rendered in both builds. The observer tracked the article width across live resize. All 14 observed instances disconnected after dismissal, redraw, theme change or navigation. A synthetic repeat render can register the theme toggle twice in both builds. Ordinary theme switching passed. |
+| Design Director | **APPROVE for local acceptance.** Inspected all 12 pairs and checked the live mobile and desktop RSYSLOG viewer. Manual zoom and Reset preserved the requested opening size and center. Accepted without further correction. |
+
+## Cycle 68 · Mermaid expansion, zoom and accessible descriptions
+
+The inline Expand control shows its text label as soon as the drawing is ready. The expanded viewer fits the drawing between Close and the zoom controls. Reset restores that fit after a pan, zoom or viewport resize. The viewer moves the original SVG into a native dialog and restores it on dismissal, preserving the diagram’s accessible name, description and internal links. [Viewer](quartz/components/scripts/mermaidViewer.ts) · [Quartz navigation integration](quartz/components/scripts/navigationHighlights.inline.ts) · [Stylesheet](quartz/styles/custom.scss) · [Authoring guidance](DESIGN_SYSTEM.md#diagram-controls)
+
+Added an authored title and description to all 11 published Mermaid diagrams in six articles. [RSYSLOG](<content/Blog/0058 Configuring RSYSLOG.md>) · [Azure documentation](<content/Blog/0006 The Microsoft Azure Documentation.md>) · [Kubernetes](<content/Blog/0008 Building A Kubernetes Cluster.md>) · [AZ-500](<content/Certifications/0002 AZ-500 Certification Review.md>) · [AZ-305](<content/Certifications/0003 AZ-305 Certification Review.md>) · [MD-102](<content/Certifications/0004 MD-102 Certification Review.md>)
+
+Each RSYSLOG comparison shows the previous accepted site on the left and the candidate on the right. The captures use the same reading position, fonts, theme, viewport and input method.
+
+| Viewport | Inline, light | Expanded, light | Inline, pure black | Expanded, pure black |
+| --- | --- | --- | --- | --- |
+| Phone, 390 × 844 | [Pair](design-evidence/mermaid-viewer/390-light-inline.webp) | [Pair](design-evidence/mermaid-viewer/390-light-expanded.webp) | [Pair](design-evidence/mermaid-viewer/390-dark-inline.webp) | [Pair](design-evidence/mermaid-viewer/390-dark-expanded.webp) |
+| Tablet, 900 × 900 | [Pair](design-evidence/mermaid-viewer/900-light-inline.webp) | [Pair](design-evidence/mermaid-viewer/900-light-expanded.webp) | [Pair](design-evidence/mermaid-viewer/900-dark-inline.webp) | [Pair](design-evidence/mermaid-viewer/900-dark-expanded.webp) |
+| Desktop, 1440 × 900 | [Pair](design-evidence/mermaid-viewer/1440-light-inline.webp) | [Pair](design-evidence/mermaid-viewer/1440-light-expanded.webp) | [Pair](design-evidence/mermaid-viewer/1440-dark-inline.webp) | [Pair](design-evidence/mermaid-viewer/1440-dark-expanded.webp) |
+
+| Initial independent review | Decision and evidence |
+| --- | --- |
+| Visual Design | **APPROVE.** The 14px SN Pro label distinguishes Expand beside Copy. RSYSLOG’s drawn width increased from 291 to 338px on the phone, 506 to 735px on the tablet and 506 to 1,065px on desktop. The graph colors and inline alignment held in both themes. |
+| Responsive and Accessibility | **REVISE.** At 320px with doubled text, Close and Zoom in extended outside the dialog. At the standard widths, touch panning, keyboard zoom, Reset, focus return, motion preferences and descriptions passed. Expand text contrast measured 6.26:1 in light and 9.14:1 in dark. |
+| CSS and Quartz V5 | **APPROVE.** Reopening every Azure diagram kept one toolbar and preserved its SVG. Scoped controls retained SN Pro and article code retained TX-02. Wheel scrolling behind the viewer and a syntax error after dispatching a second Quartz render reproduced in both builds. |
+
+The correction gives the drawing a shrinkable grid column and lets the zoom buttons wrap within it. Every control fits at 320px with doubled text. Scrolling is locked while the modal is open. On a repeated Quartz render, the viewer now restores the authored Mermaid source before the plugin reads it. [Large-text correction, first candidate and revision](design-evidence/mermaid-viewer/320-large-text-correction.webp)
+
+| Independent review of the revision | Decision and evidence |
+| --- | --- |
+| Visual Design | **APPROVE.** Reviewed all 13 pairs and both previews. At doubled text, Zoom in wraps with 8px of separation and all nodes remain visible at the opening scale. The standard widths retain their alignment and type. Home graph, Search, Explorer, article, code and listing transitions passed. |
+| Responsive and Accessibility | **APPROVE.** All four controls worked by touch at 320px with 200% text in both themes. Eight repeated render checks preserved the RSYSLOG title and description. Keyboard, focus return, pan, zoom, Reset, reduced motion, contrast, landscape reflow and surrounding pages passed. |
+| CSS and Quartz V5 | **APPROVE.** The scoped scroll lock held the background at the same offset with wheel input and Page Down. Three consecutive renders preserved six separate Azure drawings with exact accessible titles and descriptions. Site graph, Search, SPA navigation, default typography, themes and regular code passed. |
+| Design Director | **APPROVE for local acceptance.** Inspected all 13 pairs and reopened the live desktop and 320px diagrams. Each opening had one toolbar, all four controls fit at doubled text, and Escape restored the original drawing and focus. Accepted the revision. |
+
+The before and revised builds each emitted 805 files. All 169 automated tests, formatting of the changed TypeScript and SCSS, and the Git whitespace check passed. The full type check reported the same pre-existing declaration errors for `micromorph` and `remark-parse/lib` on both builds. Browser checks verified titles and descriptions in Chrome’s accessibility tree, one toolbar per opening, centered Reset, and Close, Escape and backdrop dismissal across 33 openings on all six pages. Touch drag, keyboard panning, zoom limits, orientation changes and theme redraws also passed. Touch testing used Chrome emulation.
+
+## Cycle 67 · Close button for the expanded Mermaid viewer
+
+The expanded drawing has a text button labelled **Close** in its upper-right corner. It stays fixed while the drawing pans or zooms. The [viewer behavior](quartz/components/scripts/navigationHighlights.inline.ts) uses Mermaid’s existing dismissal handler and restores focus to the Expand button for that particular drawing. The [stylesheet](quartz/styles/custom.scss) shares the button’s appearance with the site graph viewer. The [design system](DESIGN_SYSTEM.md) records its placement and keyboard behavior.
+
+Each pair shows the expanded RSYSLOG diagram before on the left and after on the right, at the same reading position and zoom.
+
+| Viewport and input | Light | Pure-black dark |
+| --- | --- | --- |
+| Phone · 390 × 844 · touch | [Comparison](design-evidence/mermaid-close/390-light.webp) | [Comparison](design-evidence/mermaid-close/390-dark.webp) |
+| Tablet · 900 × 900 · keyboard | [Comparison](design-evidence/mermaid-close/900-light.webp) | [Comparison](design-evidence/mermaid-close/900-dark.webp) |
+| Desktop · 1440 × 900 · mouse | [Comparison](design-evidence/mermaid-close/1440-light.webp) | [Comparison](design-evidence/mermaid-close/1440-dark.webp) |
+
+| Independent reviewer | Decision and observations |
+| --- | --- |
+| Visual Design | **APPROVE.** The upper-right placement separates Close from the lower-right zoom controls. The 14px SN Pro label and 44px height match the Home graph’s Close control. Reviewed the six pairs, zoomed diagrams, both themes, mobile Explorer, Search, Home graph and Blog navigation. |
+| Responsive and Accessibility | **APPROVE.** Touch, mouse, Enter and Space dismissed the viewer. The keyboard outline measured 2px and focused text contrast measured 14.73:1 in light mode and 13.88:1 in dark mode. Checked doubled text and forced colors. The baseline and candidate both allow Tab to reach the page behind the viewer and accumulate zoom controls on repeated openings. |
+| CSS and Quartz V5 | **APPROVE.** Tested all six Azure diagrams and their focus targets. Reopening, SPA navigation, Back and repeat Quartz render events each left one Close button per viewer. The scoped listeners and observer share the existing page lifecycle. Graph Close, Search and TX-02 code also passed. |
+| Design Director | **APPROVE for local acceptance.** Inspected all six pairs and opened the desktop RSYSLOG and mobile Azure viewers. The 65 × 44px Close control received focus, responded to Enter and restored the original reading position and focus target. Accepted without correction. |
+
+Across all 11 diagrams on six pages, Close, Escape and backdrop dismissal each returned focus to the invoking Expand button at the original scroll position in 33 opening and closing cycles. The same interaction passed in the standard running local preview. Both builds emitted 805 files. All 169 tests and formatting of the changed TypeScript and SCSS passed. The type check reported its two existing dependency errors for `micromorph` and `remark-parse/lib`. Browser checks used Chrome with emulated touch.
+
+## Cycle 66 · Centering embedded Mermaid diagrams
+
+In “Diving Into RSYSLOG (Part 1)”, Mermaid renders the listener and three forwarders in a 522px-wide drawing. On desktop the original panel left 8px on one side and 158px on the other. The new [stylesheet rule](quartz/styles/custom.scss) gives the rendered SVG automatic inline margins. The desktop panel now has 83px on each side. The [design system](DESIGN_SYSTEM.md) records the alignment. [RSYSLOG before and after, with the update below](design-evidence/mermaid-center/rsyslog.webp)
+
+Each screenshot pair shows the same section of the RSYSLOG article, before on the left and after on the right. Both views use reduced motion.
+
+| Viewport | Space on each side after the change | Light | Pure-black dark |
+| --- | --- | --- | --- |
+| Phone · 390 × 844 | 8px | [Comparison](design-evidence/mermaid-center/390-light.webp) | [Comparison](design-evidence/mermaid-center/390-dark.webp) |
+| Tablet · 900 × 900 | 67px | [Comparison](design-evidence/mermaid-center/900-light.webp) | [Comparison](design-evidence/mermaid-center/900-dark.webp) |
+| Desktop · 1440 × 900 | 83px | [Comparison](design-evidence/mermaid-center/1440-light.webp) | [Comparison](design-evidence/mermaid-center/1440-dark.webp) |
+
+Chrome measured all 11 diagrams across six articles at 320, 390, 900 and 1440px in both themes. All 88 cases centered within one pixel, retained their SVG dimensions and left at least 11px between the drawing and the controls. A 960px-wide test drawing in a 260px scroll area could scroll to both edges. With the Mermaid module blocked, the source text stayed left-aligned and Copy remained available.
+
+A fresh Markdown note with an ordinary flowchart and a sequence diagram also passed through the Quartz build. Across the same four widths and two themes, the largest difference between the midpoint of either new SVG and the midpoint of the reading column was 0.008 CSS pixels. Neither fence needed alignment markup.
+
+| Independent reviewer | Decision and observations |
+| --- | --- |
+| Visual Design | **APPROVE.** Verified the RSYSLOG panel at all three widths and in both themes. In the Azure documentation article three narrower drawings moved to the center and three full-width diagrams kept their alignment. Typography and surrounding paragraph spacing matched the baseline. Checked Copy, Expand, Escape, Bash code, Search, mobile Explorer, the Home graph and navigation. |
+| Responsive and Accessibility | **APPROVE.** Verified the RSYSLOG and MD-102 diagrams. At 320px with doubled default text the flowchart fit the panel. Keyboard focus was visible on Copy and Expand, Copy delivered the expected source, and zoom, drag, reset and Escape worked in the expanded view. Label contrast measured 17.50:1 in light mode and 14.98:1 in dark mode. |
+| CSS and Quartz V5 | **APPROVE.** The compiled change is one 59-byte rule scoped to the rendered SVG inside a Mermaid code block. All 163 HTML pages matched after accounting for the stylesheet filename. The full-screen clone, raw source, TX-02, Search, Explorer, graph and article navigation passed the Chrome checks. |
+| Design Director | **APPROVE for local acceptance.** Inspected the six pairs and measured the RSYSLOG flowchart on both live builds. The margins balanced on tablet and desktop. The phone drawing and toolbar positions matched the baseline. Accepted without correction. |
+
+Both production builds emitted 805 files. All 169 tests passed, as did SCSS formatting. The repository type check reported the same two baseline declaration errors for `micromorph` and `remark-parse/lib` on both builds.
+
 ## Cycle 65 · Code-block titles and language labels
 
 In light mode, an authored title such as `main.rs` now uses TX-02 Bold (700). An automatic language label such as `powershell` uses Medium (500) in the existing secondary ink. Both are 14px at the default browser setting. The [stylesheet](quartz/styles/custom.scss) shares the language label’s weight with the body of the block and gives the title its own weight. The [type scale](DESIGN_SYSTEM.md) records both roles. [Light headers](design-evidence/code-titles/headers-light.webp) · [Dark headers](design-evidence/code-titles/headers-dark.webp)

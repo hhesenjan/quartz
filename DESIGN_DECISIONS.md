@@ -1,5 +1,9 @@
 # Design decisions
 
+## Opening scale for Mermaid diagrams
+
+The author preferred keeping a diagram at its article size when opening the viewer. Cycle 68 enlarged the RSYSLOG drawing from 506 to 1,065px on desktop. Cycle 69 centers it at 506px and leaves magnification to the reader. The author also requested removal of the titles and descriptions added to the 11 example diagrams. [Desktop comparison](design-evidence/mermaid-scale/1440-light-expanded.webp)
+
 ## Distinguishing code-block titles from language labels
 
 Cycle 65 compared Regular, Medium and Bold TX-02 at 14px for two kinds of headers. A filename such as `main.rs` tells the reader which file to edit, and Bold made it easy to find above the code. Applying Bold to an automatic `powershell` label drew attention away from the first command each time another block began. Medium kept the muted label legible at its smaller size. The comparison shows both roles at 400, 500 and 700 from top to bottom. [Header weight trials](design-evidence/code-titles/trials-light.webp)
