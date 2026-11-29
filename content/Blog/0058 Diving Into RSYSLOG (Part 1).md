@@ -63,7 +63,7 @@ The `imtcp` is a module used for creating the listener while `omprog` is a modul
 
 ## Setting Up Forwarder
 
-The *Forwarder* is responsible for forwarding all event data to the *Receiver* server through protocols such as TCP and UDP. I'll be configuring this server to only send data related to `ssh` and `su`.
+The *Forwarder* is the servers which will be forwarding the events to the *Receiver* server. I'll be configuring the configuration file to only send data which is related to `ssh` and `su`.
 
 ```bash title="/etc/rsyslog.d/10-forwarder.conf"
 if $programname startswith "sshd" or $programname startswith "unix_chkpwd" then {
@@ -82,7 +82,7 @@ if $programname startswith "sshd" or $programname startswith "unix_chkpwd" then 
 }
 ```
 
-Each time `ssh` and `su` process makes an event these are forwarded to the *Receiver* which is `192.168.107.170` at port `514`. It's also possible for us to implement better filters using properties `$msg` and `$syslogseverity-text`.
+Each time an event occurs on `ssh` and `su` these are forwarded to the *Receiver Server* which at port `514`. There is also ways for us to implement things better using properties such as `$msg` and `$syslogseverity-text`.
 
 ## Results
 
@@ -94,7 +94,7 @@ We can now try logging into the *Forwarder* server with wrong credentials using 
 2026-11-29T13:51:34.559089+00:00 ubuntu-02 sshd-session[4644] PAM 2 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.107.1  user=husenjan
 ```
 
-With the event data we receive from these different data sources we could perform actions such as sending notifications to Teams, Slack, or even block the IPv4 address.
+With the event data we received from these different data sources, we could perform operations such as executing a script which sends us notifications or blocks the IPv4 address.
 
 ## Conclusion
 
