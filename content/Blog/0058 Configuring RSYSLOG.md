@@ -36,7 +36,7 @@ sudo apt-get update -y
 sudo apt-get install rsyslog -y
 ```
 
-## Setting Up Listener
+## Setting Up Receiver
 
 The *Receiver* is responsible for receiving and processing all the data which arrives from the different servers. This server is our guardian responsible for ensuring only data which we are interested in are going through.
 
