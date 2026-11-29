@@ -1,5 +1,9 @@
 # Design decisions
 
+## Distinguishing code-block titles from language labels
+
+Cycle 65 compared Regular, Medium and Bold TX-02 at 14px for two kinds of headers. A filename such as `main.rs` tells the reader which file to edit, and Bold made it easy to find above the code. Applying Bold to an automatic `powershell` label drew attention away from the first command each time another block began. Medium kept the muted label legible at its smaller size. The comparison shows both roles at 400, 500 and 700 from top to bottom. [Header weight trials](design-evidence/code-titles/trials-light.webp)
+
 ## Weight of light-mode code blocks
 
 Cycle 64 compared Regular (400), Medium (500), SemiBold (600) and Bold (700) at the same 14.5px size. Medium gave the hyphens in PowerShell commands and the flags in a Bash compiler invocation clearer strokes than Regular. In the Rust listing, SemiBold field names approached the emphasis of the bold `pub` and `struct` keywords. With Bold as the base, both used the identical face. The site uses Medium for ordinary light-mode block text and Bold for keyword emphasis. [Four-weight comparison](design-evidence/code-weight/weight-study-900.webp)

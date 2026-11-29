@@ -1711,7 +1711,15 @@ pre code[data-theme] span[data-token-type="comment"] {
 .markdown-rendered {
   --code-copy-size: 2rem;
   --code-inset: clamp(0.75rem, 1.2vw, 1rem);
+  --code-block-weight: 400;
+  --code-title-weight: 400;
 
+  @media screen {
+    :where(:root:not([saved-theme="dark"])) & {
+      --code-block-weight: 500;
+      --code-title-weight: 700;
+    }
+  }
   @media (hover: none), (pointer: coarse) {
     --code-copy-size: 2.5rem;
 
@@ -1767,7 +1775,7 @@ pre code[data-theme] span[data-token-type="comment"] {
       border-block-end: 1px solid var(--lightgray);
       color: var(--gray);
       background: var(--light);
-      font: 400 var(--caption-size)/1.4 var(--codeFont);
+      font: var(--code-block-weight) var(--caption-size)/1.4 var(--codeFont);
     }
     > [data-rehype-pretty-code-title] {
       width: auto;
@@ -1780,7 +1788,7 @@ pre code[data-theme] span[data-token-type="comment"] {
       border-bottom: 0;
       background: var(--light);
       color: var(--darkgray);
-      font: 400 var(--caption-size)/1.4 var(--codeFont);
+      font: var(--code-title-weight) var(--caption-size)/1.4 var(--codeFont);
       overflow-wrap: anywhere;
 
       + pre {
@@ -1874,14 +1882,8 @@ pre code[data-theme] span[data-token-type="comment"] {
       padding: 0.875rem var(--code-inset);
       font-family: var(--codeFont);
       font-size: var(--code-size);
-      font-weight: 400;
+      font-weight: var(--code-block-weight);
       line-height: var(--code-leading);
-
-      @media screen {
-        :where(:root:not([saved-theme="dark"])) & {
-          font-weight: 500;
-        }
-      }
 
       @media (forced-colors: none) {
         &::selection,

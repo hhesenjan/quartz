@@ -1,5 +1,26 @@
 # Quartz V5 design review
 
+## Cycle 65 · Code-block titles and language labels
+
+In light mode, an authored title such as `main.rs` now uses TX-02 Bold (700). An automatic language label such as `powershell` uses Medium (500) in the existing secondary ink. Both are 14px at the default browser setting. The [stylesheet](quartz/styles/custom.scss) shares the language label’s weight with the body of the block and gives the title its own weight. The [type scale](DESIGN_SYSTEM.md) records both roles. [Light headers](design-evidence/code-titles/headers-light.webp) · [Dark headers](design-evidence/code-titles/headers-dark.webp)
+
+Each full view shows the Rust article before the change on the left and after it on the right, using the same scroll position and reduced-motion preference. The header close-ups above show the previous treatment on top and the candidate below.
+
+| Viewport | Light | Pure-black dark |
+| --- | --- | --- |
+| Phone · 390 × 844 | [Comparison](design-evidence/code-titles/390-light.webp) | [Comparison](design-evidence/code-titles/390-dark.webp) |
+| Tablet · 900 × 900 | [Comparison](design-evidence/code-titles/900-light.webp) | [Comparison](design-evidence/code-titles/900-dark.webp) |
+| Desktop · 1440 × 900 | [Comparison](design-evidence/code-titles/1440-light.webp) | [Comparison](design-evidence/code-titles/1440-dark.webp) |
+
+| Independent reviewer | Decision and observations |
+| --- | --- |
+| Visual Design | **APPROVE.** The bold filename was easier to pick out while scanning. The muted Medium language label remained secondary to the commands. At 320px the two-line title “Workbook - Timechart for Computer” cleared Copy by 23.4px on both builds. Checked Home, Blog, article navigation, Search, Explorer and the global graph. |
+| Responsive and Accessibility | **APPROVE.** In 64 live configurations across four articles, titles and labels measured 17.50:1 and 6.26:1 contrast in light mode. At 320px with doubled default text, a six-line configuration filename cleared Copy by 30px. Keyboard focus, horizontal scrolling, Copy, Search and reduced motion passed. |
+| CSS and Quartz V5 | **APPROVE.** Confirmed the title weight in the Rust Search preview and the established weights in dark mode, print, syntax, inline code and Mermaid. The compiled CSS grew by 120 bytes and reused the existing font files. All 163 HTML pages matched after accounting for the stylesheet filename. |
+| Design Director | **APPROVE for local acceptance.** Compared the three weight trials, all six pairs and both live articles. The 14px filename was easier to locate above the Rust listing, and the Medium PowerShell label preserved the distinction between the two header roles. Accepted the candidate without correction. |
+
+The builds contained 228 authored titles on 40 pages. A browser check placed each of the 176 distinct title strings into the same live Rust figure with its Copy button. Across 320, 390, 900 and 1440px, plus 320px with doubled default text, every title kept its previous line count and height and cleared the control. Both production builds emitted 805 files, all 169 tests passed, and SCSS formatting passed. The repository type check reported the two baseline dependency errors for `micromorph` and `remark-parse/lib`. Browser checks used Chrome.
+
 ## Cycle 64 · Comparing four code weights in light mode
 
 Compared four real TX-02 faces at reading size in the Azure PowerShell article, the Rust MCP server article and the Bash compiler command in MySQL Connector CPP. All four previews used the same production build. The trials changed only the ordinary light-mode block text. Chrome identified each font by its PostScript name. Each board shows Regular (400), Medium (500), SemiBold (600) and Bold (700) from top to bottom. [Phone](design-evidence/code-weight/weight-study-390.webp) · [Tablet](design-evidence/code-weight/weight-study-900.webp) · [Desktop](design-evidence/code-weight/weight-study-1440.webp)
