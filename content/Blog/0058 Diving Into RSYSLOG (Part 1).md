@@ -84,6 +84,10 @@ if $programname startswith "sshd" or $programname startswith "unix_chkpwd" then 
 
 Each time an event occurs on `ssh` and `su` these are forwarded to the *Receiver Server* which at port `514`. There is also ways for us to implement things better using properties such as `$msg` and `$syslogseverity-text`.
 
+## Troubleshooting
+
+
+
 ## Results
 
 We can now try logging into the *Forwarder* server with wrong credentials using `ssh` and `su`; these should be logged inside of our *Receiver* server.
