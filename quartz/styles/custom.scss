@@ -1877,6 +1877,12 @@ pre code[data-theme] span[data-token-type="comment"] {
       font-weight: 400;
       line-height: var(--code-leading);
 
+      @media screen {
+        :where(:root:not([saved-theme="dark"])) & {
+          font-weight: 500;
+        }
+      }
+
       @media (forced-colors: none) {
         &::selection,
         ::selection {

@@ -1,5 +1,9 @@
 # Design decisions
 
+## Weight of light-mode code blocks
+
+Cycle 64 compared Regular (400), Medium (500), SemiBold (600) and Bold (700) at the same 14.5px size. Medium gave the hyphens in PowerShell commands and the flags in a Bash compiler invocation clearer strokes than Regular. In the Rust listing, SemiBold field names approached the emphasis of the bold `pub` and `struct` keywords. With Bold as the base, both used the identical face. The site uses Medium for ordinary light-mode block text and Bold for keyword emphasis. [Four-weight comparison](design-evidence/code-weight/weight-study-900.webp)
+
 ## Location of Recent Notes
 
 The author requested the three most recent Blog releases below Explorer. The cycle 57 layout placed them beneath the Home signature. Cycle 58 moved the native component into the left navigation on every page that has Explorer. Its first mobile layout let an expanded tree compress the posts into a 36–55px strip on portrait phones. Cycle 59 reserves the list’s natural height up to 55% of the drawer’s content area. In a short viewport, the tree and the links can each scroll. [Light drawer comparison](design-evidence/recent-posts/drawer-light.webp) · [Pure-black drawer comparison](design-evidence/recent-posts/drawer-dark.webp)

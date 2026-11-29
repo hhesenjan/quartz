@@ -1,5 +1,43 @@
 # Quartz V5 design review
 
+## Cycle 64 · Comparing four code weights in light mode
+
+Compared four real TX-02 faces at reading size in the Azure PowerShell article, the Rust MCP server article and the Bash compiler command in MySQL Connector CPP. All four previews used the same production build. The trials changed only the ordinary light-mode block text. Chrome identified each font by its PostScript name. Each board shows Regular (400), Medium (500), SemiBold (600) and Bold (700) from top to bottom. [Phone](design-evidence/code-weight/weight-study-390.webp) · [Tablet](design-evidence/code-weight/weight-study-900.webp) · [Desktop](design-evidence/code-weight/weight-study-1440.webp)
+
+The 48 full-viewport captures included light-mode comparisons on all three articles and a dark-mode Rust control at 390, 900 and 1440px. The block heights and scroll widths matched across the four faces. A separate palette check took the 27 token type and style combinations from the built HTML and rendered them on the ordinary and highlighted-line backgrounds. The lowest light-mode contrast measured 5.05:1 on ivory and 4.60:1 on a highlighted line.
+
+| Independent reviewer | Decision and observations |
+| --- | --- |
+| Visual Design | **APPROVE Medium.** Checked punctuation in short commands and the relationship between field names and keywords in a full Rust listing. At 600 the fields drew nearly as much attention as `pub` and `struct`. At 700 the fields and keywords shared a weight. Reviewed the live articles, both themes, Home graph, Explorer, Search, Blog and Back. |
+| Responsive and Accessibility | **APPROVE Medium.** Tested 96 live configurations across the three articles. At 320px with doubled default text, code scrolled inside each block. Keyboard focus was visible and the Copy control delivered the expected text. Checked Search, Explorer, site navigation and the graph with normal and reduced motion. |
+| CSS and Quartz V5 | **APPROVE Medium.** Confirmed the actual faces in Chrome. The six unlabelled Kubernetes examples and the Azure Search preview inherited Medium. Comments, bold keywords, inline code, Mermaid, dark mode and print kept their established styles. Medium uses the font asset already served by the site. |
+| Design Director | **APPROVE for local acceptance.** Compared the three examples at all widths, verified the four faces in the live Rust article and confirmed that the standard local preview renders ordinary code at 500 and keywords at 700. Accepted the existing implementation with no further correction. |
+
+The current [stylesheet](quartz/styles/custom.scss) and the standard local preview both use Medium at 14.5px. The preview stylesheet matched the reviewed production CSS byte for byte. The production build emitted 805 files, all 169 tests passed and SCSS formatting passed. The repository type check continues to report its two baseline dependency declaration errors. Browser verification used Chrome.
+
+## Cycle 63 · Medium-weight code in light mode
+
+Light-mode code blocks now use the existing TX-02 Medium face (500). In the Azure Machine Configuration article, the thicker strokes make the hyphen and letters in `Install-Module` easier to distinguish against the ivory panel. The [stylesheet](quartz/styles/custom.scss) applies the weight to fenced code on light screens. The [type scale](DESIGN_SYSTEM.md) records the weights for code text, keywords and labels. [PowerShell detail, Regular above and Medium below](design-evidence/code-weight/detail-light.webp)
+
+Each pair shows the same PowerShell section before the change on the left and after it on the right, with reduced motion enabled in both captures.
+
+| Viewport | Light | Pure-black dark |
+| --- | --- | --- |
+| Phone · 390 × 844 | [Comparison](design-evidence/code-weight/390-light.webp) | [Comparison](design-evidence/code-weight/390-dark.webp) |
+| Tablet · 900 × 900 | [Comparison](design-evidence/code-weight/900-light.webp) | [Comparison](design-evidence/code-weight/900-dark.webp) |
+| Desktop · 1440 × 900 | [Comparison](design-evidence/code-weight/1440-light.webp) | [Comparison](design-evidence/code-weight/1440-dark.webp) |
+
+Chrome identified Berkeley Mono Medium as the glyph provider on light screens and Regular on dark screens. All six PowerShell blocks kept their height, visible width and horizontal scroll extent at each viewport. The type size measured 14.5px and the line height 22px. The three dark screenshot pairs matched pixel for pixel. In the RSYSLOG article, switching themes changed the Bash text between 500 and 400. Print used 400.
+
+| Independent reviewer | Decision and observations |
+| --- | --- |
+| Visual Design | **APPROVE.** Commands and parameters were clearer on ivory, with a visible distinction between regular annotations, medium code and bold keywords. `Install-Module` measured 121.8px wide in both faces. Inspected the six screenshot pairs and both live builds, including Home, Blog, the Azure article, Explorer, Search, the global graph and Back navigation. |
+| Responsive and Accessibility | **APPROVE.** The lowest contrast among six sampled syntax colors measured 5.72:1 in light mode and 7.16:1 in dark mode. At 320px with doubled default text, 29px code scrolled inside its block. Keyboard focus reached the block and Copy button, and Enter delivered the expected 125 characters to the instrumented clipboard handler. Checked the six pairs, site navigation and graph behavior under both motion preferences in Chrome. |
+| CSS and Quartz V5 | **APPROVE.** The compiled stylesheet adds one 111-byte screen rule. The theme condition adds zero specificity and uses the existing Medium asset. The live checks covered theme switching, print, inline code, Mermaid, the Home graph, mobile Explorer, Search, Blog and Back. |
+| Design Director | **APPROVE for local acceptance.** Confirmed the readability improvement in both live builds and all six screenshot pairs. The code kept its 14.5px size, 22px line height and scroll extent. The director accepted the candidate as reviewed and requested no correction. |
+
+Both production builds emitted 805 files. All 169 tests passed, and the SCSS passed formatting. The repository type check reported the same dependency declaration errors for `micromorph` and `remark-parse/lib` on both builds. The RSYSLOG article text changed separately between builds. The Azure article used for the visual comparison matched after accounting for the stylesheet URL.
+
 ## Cycle 62 · Home greeting in body text
 
 “Hey, I’m Husenjan!” is a Markdown paragraph. Removing the Home-only `1.25em` rule lets it use the same Source Serif 4 weight of 425, line height and paragraph spacing as the biography. The gap below the greeting now measures 22px at all three widths. The [stylesheet](quartz/styles/custom.scss) and [type scale](DESIGN_SYSTEM.md) both use the ordinary paragraph treatment.
