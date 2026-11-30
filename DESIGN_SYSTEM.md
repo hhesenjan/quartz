@@ -20,6 +20,8 @@ The constrained article measure and underlined prose links draw on [Anthropic’
 
 The sizing study used the same Azure article, archive and search query at 390, 900 and 1440 CSS pixels in both themes. Source Serif 4 produced median full lines of **42, 75 and 75 characters** at those widths. The former family produced 41, 73 and 75. The browser’s system serif fallback reached 90 on desktop. Increasing archive titles to 20px wrapped four of the first five phone titles and showed fewer whole entries. The chosen scale preserves the distinction between browsing and reading. Featured cards, excerpts and subtitles have no dedicated slot in this site’s current templates.
 
+Number fenced code from the first line, including single commands and blocks without a language tag. An explicit starting number such as `showLineNumbers{20}` sets the first label. [Code block examples](design-evidence/line-numbers/390-light.webp)
+
 ### Font assets and rights
 
 - The site serves local Latin variable WOFF2 files from `@fontsource-variable/source-serif-4@5.3.1` and `@fontsource-variable/sn-pro@5.3.0`. The family licenses ship beside the files. Text outside the included character set uses the system serif or sans-serif fallback. See [Adobe Source Serif](https://github.com/adobe-fonts/source-serif) and [SN Pro](https://github.com/supernotes/sn-pro).

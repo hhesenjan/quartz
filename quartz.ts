@@ -1,5 +1,7 @@
 import fs from "node:fs/promises"
 import path from "node:path"
+import type { Root as MarkdownRoot } from "mdast"
+import { visit } from "unist-util-visit"
 import type { GraphOptions } from "@quartz-community/graph/components"
 import { byDateAndAlphabetical, getDate } from "@quartz-community/utils"
 import type { QuartzEmitterPluginInstance } from "./quartz/plugins/types"
@@ -68,7 +70,17 @@ const siteGraph: QuartzComponentConstructor<GraphOptions> = (options: GraphOptio
 // loadQuartzConfig builds its page dispatcher with the layout as it loads.
 componentRegistry.register("@quartz-community/graph", siteGraph, "site")
 const config = await loadQuartzConfig()
-config.plugins.transformers.push(calloutDisclosures)
+config.plugins.transformers.push(calloutDisclosures, {
+  name: "PlainTextCodeBlocks",
+  markdownPlugins: () => [
+    () => (tree: MarkdownRoot) => {
+      // Give unlabelled code the highlighter's line markup before rendering to HTML.
+      visit(tree, "code", (node) => {
+        node.lang ??= "text"
+      })
+    },
+  ],
+})
 // V5 also gathers resources from every registered alias, including the original
 // plugin constructor. Share the site constructor so its script is emitted once.
 for (const [name, entry] of componentRegistry.getAll()) {

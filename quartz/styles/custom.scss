@@ -2018,9 +2018,6 @@ pre code[data-theme] span[data-token-type="comment"] {
           font-weight: 400;
         }
       }
-      &:not([data-line-numbers]) > [data-line]:only-child::before {
-        content: none;
-      }
       [data-token-type="comment"] {
         font-weight: 400;
       }
@@ -2039,9 +2036,6 @@ pre code[data-theme] span[data-token-type="comment"] {
     > pre {
       border: 0;
 
-      > code > [data-line] {
-        padding-inline: var(--code-inset);
-      }
       > .clipboard-button {
         --copy-background: var(--panel);
         top: 50%;

@@ -86,11 +86,22 @@ Each time an event occurs on `ssh` and `su` these are forwarded to the *Receiver
 
 ## Troubleshooting
 
+Once the *Receiver Server* and *Forwarder Server* is setup with the configuration files `10-receiver.conf` and `10-forwarder.conf`. The following commands can be used for troubleshooting issues.
 
+```bash title="RSYSLOG Commands"
+sudo rsyslog -N1 
+sudo systemctl restart rsyslog
+```
+
+```bash title="Networking Commands" showLineNumbers
+sudo tcpdump -nn -s 0 -A "any port 514"
+```
+
+The *RSYSLOG Commands* helps with troubleshooting issues related to our configuration. While the *Networking Commands* helps us with troubleshooting issues related to receiving and sending data.
 
 ## Results
 
-We can now try logging into the *Forwarder* server with wrong credentials using `ssh` and `su`; these should be logged inside of our *Receiver* server.
+We can now try logging into the *Forwarder* server with wrong credentials using `ssh` and `su`, these should be logged inside of our *Receiver* server.
 
 ```bash title="/var/log/remote-auth.log"
 2026-11-29T13:50:35.150401+00:00 ubuntu-02 sshd-session[4644] Failed password for husenjan from 192.168.107.1 port 55922 ssh2

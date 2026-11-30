@@ -1,5 +1,9 @@
 # Design decisions
 
+## Default numbering for code blocks
+
+With the highlighter’s global plain-text fallback enabled, all 11 Mermaid diagrams in the test build became numbered source listings. Cycle 70 applies the plain-text default to Markdown code nodes that have no language. The diagram renderer keeps the original Mermaid blocks, and Quartz generates a gutter for every code fence. [Phone comparison](design-evidence/line-numbers/390-light.webp)
+
 ## Opening scale for Mermaid diagrams
 
 The author preferred keeping a diagram at its article size when opening the viewer. Cycle 68 enlarged the RSYSLOG drawing from 506 to 1,065px on desktop. Cycle 69 centers it at 506px and leaves magnification to the reader. The author also requested removal of the titles and descriptions added to the 11 example diagrams. [Desktop comparison](design-evidence/mermaid-scale/1440-light-expanded.webp)

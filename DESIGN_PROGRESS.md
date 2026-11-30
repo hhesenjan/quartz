@@ -1,5 +1,26 @@
 # Quartz V5 design review
 
+## Cycle 70 · Line numbers on every code block
+
+Single commands now share the gutter and text alignment of multiline examples. Removing the two one-line exceptions in [custom.scss](quartz/styles/custom.scss) restores Quartz’s existing counter and row inset. In the [site configuration](quartz.ts), unlabelled Markdown code enters the same highlighter as plain text. This gives terminal output a numbered row for each line and the usual copy control. [Design system](DESIGN_SYSTEM.md#type-and-measure) · [Rejected fallback and correction](DESIGN_DECISIONS.md#default-numbering-for-code-blocks)
+
+The following pairs show the same Kubernetes command and surrounding terminal output before the change on the left and after it on the right.
+
+| Viewport | Light | Pure-black dark |
+| --- | --- | --- |
+| Phone, 390 × 844 | [Pair](design-evidence/line-numbers/390-light.webp) | [Pair](design-evidence/line-numbers/390-dark.webp) |
+| Tablet, 900 × 900 | [Pair](design-evidence/line-numbers/900-light.webp) | [Pair](design-evidence/line-numbers/900-dark.webp) |
+| Desktop, 1440 × 900 | [Pair](design-evidence/line-numbers/1440-light.webp) | [Pair](design-evidence/line-numbers/1440-dark.webp) |
+
+Both production builds emitted 805 files. A comparison of 58 pages confirmed the code text and all 11 Mermaid sources. Chromium found numbered gutters on all 7,375 rows across 433 code blocks, including 69 single-line commands and six formerly unlabelled blocks. The copy button returned `kubectl get svc` verbatim. The six formerly plain blocks now omit the renderer-added terminal newline when copied, consistent with the highlighted fences. A separate Markdown fixture produced the labels 1, 20–22 (including a blank line), and 1 across an unlabelled command, a custom start and a titled command. All 169 unit tests and changed-source formatting passed. The repository type check reports the same two dependency declaration errors as the baseline, for `micromorph` and `remark-parse/lib`.
+
+| Independent review | Decision and evidence |
+| --- | --- |
+| Visual Design | **APPROVE.** The one-line command, multiline YAML and terminal output share a text edge at x=60, 264 and 424px on phone, tablet and desktop. Copy clears the first line of the plain output on the phone. Reviewed all six pairs, both palettes, TX-02 typography, mobile Explorer, Home graph, Search, Blog, article navigation and Back. |
+| Responsive and Accessibility | **APPROVE.** At 320px with 200% text, the long command scrolled internally to its last character and Copy remained reachable. Keyboard activation copied the command and multiline output. Number contrast measured 5.72:1 in light mode and 8.00:1 in dark mode. Tested focus return and motion preference changes across the same site surfaces in both builds. |
+| CSS and Quartz V5 | **APPROVE.** Single commands, multiline code and plain text share the base counter, zero row-start padding and TX-02 at 14.5px. Verified authored numbering, inline code, Mermaid SVG, theme switching and navigation in both builds. The change reuses the existing highlighter and introduces no runtime dependency. |
+| Design Director | **APPROVE for local acceptance.** Independently reviewed the source, all six screenshot pairs and both Kubernetes previews at 390, 900 and 1440px. Confirmed the shared gutter, plain-text numbering, copy placement, diagram markup and viewport fit. Accepted the corrected implementation with the two pre-existing type-check errors recorded separately. |
+
 ## Cycle 69 · Original Mermaid scale on opening and reset
 
 Expand and Reset center the drawing at the size it has in the article, scaling down when a smaller viewport requires it. The viewer tracks the inline placeholder when the reader changes the window size. Manual zoom and pan remain available. The 11 title and description pairs from cycle 68 were removed from the six articles at the author’s request. Their Markdown matches the version before those additions. [Viewer](quartz/components/scripts/mermaidViewer.ts) · [Styles](quartz/styles/custom.scss) · [Design system](DESIGN_SYSTEM.md#diagram-controls) · [Decision](DESIGN_DECISIONS.md#opening-scale-for-mermaid-diagrams)
