@@ -1,5 +1,80 @@
 # Quartz V5 design review
 
+## Cycles 71–73 · Review fixes and callout palette
+
+A December stylesheet review found three defects and two inconsistencies. All changes are in [custom.scss](quartz/styles/custom.scss):
+
+- **Diagram controls.** A Mermaid block isolates its stacking like a code figure, so Copy and Expand pass beneath the sticky phone toolbar. They no longer cover Search, the theme toggle and Reader mode or take their taps.
+- **Inline code.** Inline code in prose no longer breaks between arbitrary characters. An identifier moves to the next line whole, and only a token longer than the line breaks.
+- **Explorer focus.** Keyboard focus belongs to each folder toggle, folder link and file link. Each draws the same accent ring inside its box, and the system focus color in forced colors. The former rule targeted the row container, which never receives focus.
+- **Right rail.** On desktop, the Contents heading uses the 16px size of the other rail headings, and Backlinks hangs its row fill like Contents, so both lists start at the heading's text edge.
+- **Callouts.** They take a palette at the lightness and chroma of the warm reference accents.
+
+[Design system](DESIGN_SYSTEM.md#type-and-measure) · [Decisions](DESIGN_DECISIONS.md#review-fixes-and-callout-palette) · [Independent assessments](design-evidence/review-fixes/reviews.md) · [Director's decision](design-evidence/review-fixes/director.md) · [Checks and final run](design-evidence/review-fixes/checks.md)
+
+| Cycle | Files and changes | Independent findings |
+| --- | --- | --- |
+| 71 | [custom.scss](quartz/styles/custom.scss): `isolation: isolate` on Mermaid blocks; `word-break: break-all` removed from prose inline code; the Explorer focus ring moved onto the focusable controls; the desktop Contents heading set to `--control-text-size`; the Backlinks list hung 0.5rem on desktop. | Visual Design **REVISE**, Responsive and Accessibility **REVISE**, CSS and Quartz V5 **REVISE**. All three approved the first three changes and the heading. Each independently reproduced the same defect: Quartz's base rule `div:has(> .overflow)` made the Backlinks container clip horizontally, so a hovered or focused backlink lost the left 8px of its fill and ring and ended 8px short. The resting-state captures had missed it. |
+| 72 | [custom.scss](quartz/styles/custom.scss): callout hues at the lightness and chroma of the warm reference accents. Tint and border derive from each hue at Quartz's former strengths. Quote takes the secondary ink instead of Note's blue. | All three **APPROVE**. Minor notes concern unpublished types only: Quote is the heaviest box and neighboring hues sit closer. The fold-arrow figures in the design system needed updating. |
+| 73 | [custom.scss](quartz/styles/custom.scss): the desktop Backlinks container keeps only its vertical clip, and the hung list widens by its hang. The SVG folder toggle opts into forced colors. | All three **APPROVE**. Their cycle 72 approvals hold on the final build. |
+
+Each cycle 71 pair shows the accepted cycle 70 build on the left and cycle 71 on the right. Explorer sheets stack the folder toggle, folder link and first file link.
+
+| Viewport | Diagram controls | Inline code | Explorer focus | Right rail |
+| --- | --- | --- | --- | --- |
+| Phone, 390 × 844 | [Light](design-evidence/review-fixes/diagram-390-light.webp) · [Dark](design-evidence/review-fixes/diagram-390-dark.webp) | [Light](design-evidence/review-fixes/inline-390-light.webp) · [Dark](design-evidence/review-fixes/inline-390-dark.webp) | [Light](design-evidence/review-fixes/focus-390-light.webp) · [Dark](design-evidence/review-fixes/focus-390-dark.webp) | [Light](design-evidence/review-fixes/rail-390-light.webp) · [Dark](design-evidence/review-fixes/rail-390-dark.webp) |
+| Tablet, 900 × 900 | [Light](design-evidence/review-fixes/diagram-900-light.webp) · [Dark](design-evidence/review-fixes/diagram-900-dark.webp) | [Light](design-evidence/review-fixes/inline-900-light.webp) · [Dark](design-evidence/review-fixes/inline-900-dark.webp) | [Light](design-evidence/review-fixes/focus-900-light.webp) · [Dark](design-evidence/review-fixes/focus-900-dark.webp) | [Light](design-evidence/review-fixes/rail-900-light.webp) · [Dark](design-evidence/review-fixes/rail-900-dark.webp) |
+| Desktop, 1440 × 900 | [Light](design-evidence/review-fixes/diagram-1440-light.webp) · [Dark](design-evidence/review-fixes/diagram-1440-dark.webp) | [Light](design-evidence/review-fixes/inline-1440-light.webp) · [Dark](design-evidence/review-fixes/inline-1440-dark.webp) | [Light](design-evidence/review-fixes/focus-1440-light.webp) · [Dark](design-evidence/review-fixes/focus-1440-dark.webp) | [Light](design-evidence/review-fixes/rail-1440-light.webp) · [Dark](design-evidence/review-fixes/rail-1440-dark.webp) |
+
+The cycle 73 sheets compare the accepted build, cycle 71 and the final build from left to right. Rows show the right rail at rest, with forced `:hover` and with keyboard focus. The forced-color sheet shows the focused folder toggle for each combination of site theme and system palette. The short-window sheets come from the Design Director. They show the accepted build, the final build and the proposed cycle 74 correction.
+
+| Desktop window | Right rail, light | Right rail, pure black |
+| --- | --- | --- |
+| 1200 × 900 | [Sheet](design-evidence/review-fixes/cycle-73/rail-1200-light.webp) | [Sheet](design-evidence/review-fixes/cycle-73/rail-1200-dark.webp) |
+| 1440 × 900 | [Sheet](design-evidence/review-fixes/cycle-73/rail-1440-light.webp) | [Sheet](design-evidence/review-fixes/cycle-73/rail-1440-dark.webp) |
+| 1920 × 1080 | [Sheet](design-evidence/review-fixes/cycle-73/rail-1920-light.webp) | [Sheet](design-evidence/review-fixes/cycle-73/rail-1920-dark.webp) |
+| Short windows (R1) | [1440 × 500](design-evidence/review-fixes/cycle-73/short-rail-1440x500-light.webp) | [1440 × 900, 32px default font](design-evidence/review-fixes/cycle-73/short-rail-1440x900-font32-dark.webp) |
+| Forced colors | [Folder toggle](design-evidence/review-fixes/cycle-73/forced-toggle.webp) | |
+
+Each cycle 72 pair shows cycle 71 on the left and cycle 72 on the right. The published site uses only Note and Important (tip). The fixture sheets inject Quartz's own markup for all 13 types and a folded callout.
+
+| Viewport | Note | Important | Folded Important |
+| --- | --- | --- | --- |
+| Phone, 390 × 844 | [Light](design-evidence/callout-palette/note-390-light.webp) · [Dark](design-evidence/callout-palette/note-390-dark.webp) | [Light](design-evidence/callout-palette/tip-390-light.webp) · [Dark](design-evidence/callout-palette/tip-390-dark.webp) | [Light](design-evidence/callout-palette/folded-390-light.webp) · [Dark](design-evidence/callout-palette/folded-390-dark.webp) |
+| Tablet, 900 × 900 | [Light](design-evidence/callout-palette/note-900-light.webp) · [Dark](design-evidence/callout-palette/note-900-dark.webp) | [Light](design-evidence/callout-palette/tip-900-light.webp) · [Dark](design-evidence/callout-palette/tip-900-dark.webp) | [Light](design-evidence/callout-palette/folded-900-light.webp) · [Dark](design-evidence/callout-palette/folded-900-dark.webp) |
+| Desktop, 1440 × 900 | [Light](design-evidence/callout-palette/note-1440-light.webp) · [Dark](design-evidence/callout-palette/note-1440-dark.webp) | [Light](design-evidence/callout-palette/tip-1440-light.webp) · [Dark](design-evidence/callout-palette/tip-1440-dark.webp) | [Light](design-evidence/callout-palette/folded-1440-light.webp) · [Dark](design-evidence/callout-palette/folded-1440-dark.webp) |
+| All types, 900 | [Light](design-evidence/callout-palette/fixture-900-light.webp) · [Dark](design-evidence/callout-palette/fixture-900-dark.webp) | | |
+
+Every candidate build emitted 805 files. All 169 unit tests and changed-source formatting passed. The type check reports the same two declaration errors as the baseline, for `micromorph` and `remark-parse/lib`. Results by change:
+
+- **Diagram controls.** With a diagram's controls under the phone toolbar at 390 × 844 and 740 × 360, a tap reached the diagram in the baseline and the toolbar afterwards. This held in both themes on all three diagram articles.
+- **Inline code.** Across the 63 pages with inline code in prose, mid-token splits fell to zero: from 178 at 320px, 182 at 390px, 70 at 900px and 80 at 1440px. Code extending past the column edge fell from 22 to zero at 900 and 1440px. Changed pages grew by a median 1.2–2.1% of prose height, at most 130px at 320px.
+- **Callouts.** Across all 13 types, the lowest title contrast rose from 5.01:1 to 5.72:1 in light mode and from 7.73:1 to 9.20:1 in dark mode. Fold arrows rose from 3.40:1 to 3.73:1 and from 5.20:1 to 6.11:1.
+- **Forced colors.** The Explorer toggle takes the same system ring as the links under both system palettes. The baseline drew a near-black ring that disappeared on a dark system canvas.
+
+At the owner's request, the review closed without a further cycle. A final run compared the accepted and final builds on all 162 regular pages at 390, 900 and 1440px. Every difference fell within the intended work: inline code and the reflow of the paragraphs that contain it, the desktop right rail, and callout colors. On the final build, all 115,898 text runs per theme met WCAG AA in both light and pure-black dark. No page scrolled horizontally, no inline token split mid-word, and no inline code crossed the column edge. A fresh production build from the working tree emitted 805 files with stylesheets byte-identical to the reviewed build.
+
+| Independent review | Cycles 71 and 72 | Cycle 73 reassessment |
+| --- | --- | --- |
+| Visual Design | **REVISE** cycle 71, **APPROVE** cycle 72. Toolbar controls kept their own taps, inline code split far less often, and Explorer and Contents shared one ring. Home, Blog and tag pages were pixel-identical. Demonstrated D71-1 at 1280, 1440 and 1920 in both themes. The palette fits the ivory and black surfaces, with titles at least 5.7:1 and 9.2:1. | **APPROVE.** Backlinks rows match Contents on both edges at 1200–1920 in both themes. Fourteen injected backlinks scrolled as before. The forced-color ring measured 14–15:1 in all four combinations. Sixty of 66 full-page captures were pixel-identical to cycle 72; the other six were explained. |
+| Responsive and Accessibility | **REVISE** cycle 71, **APPROVE** cycle 72. No horizontal scroll or overflowing code across 161 pages at 390px, at 320px with 200% text, or with increased text spacing. The Explorer ring measured 6.31:1 light and 12.36:1 dark. Reproduced D71-1 at 1200, at 1440 × 480 and at 200% text. Callout titles measured at least 5.74:1 and 9.16:1, and fold arrows at least 3.74:1 and 6.09:1. | **APPROVE.** The original Shift+Tab reproduction now shows a four-sided ring in both themes. Long lists still scroll, and a tap inside the hang reaches the link. The forced-color ring measured at least 14.37:1. R1 remains, minor: the rail still clips the hang where the whole rail scrolls. |
+| CSS and Quartz V5 | **REVISE** cycle 71, **APPROVE** cycle 72. Copy and Expand no longer paint over the toolbar, and the viewer still returns focus. No prose overflowed. Reproduced D71-1 on the device-control article. The palette rule is unlayered and covers all 13 types. Unknown types fall back to Note. Print and forced colors match the baseline. | **APPROVE.** Zero clipping at every height above 32rem from 1200 to 1920px. Scroll offsets after each Tab were identical across builds, and the rule switches on exactly at 1200px. All 90 callout measurements matched cycle 72. Recorded D73-1, the short-window clipping, with a tested follow-up. |
+| Design Director | **APPROVE for local acceptance** of cycle 72, and of cycle 73 carrying cycle 71. Cycle 71 alone keeps its **REVISE**. The Director compared the accepted and final builds at 390, 900 and 1440px in both themes. Touch taps on Search and the theme toggle opened the diagram viewer before and work now. On six articles, prose code broke mid-token 27 times at 390px before and once after; the remaining case is a log path longer than the line. Explorer rings are uniform and unclipped, and Backlinks rows match Contents at normal heights. Home, Blog, tags, Search and the graph are unchanged. The Director resolved a disagreement over short-window rings in favor of R1, and accepted the quieter Important callout as within editorial scope. | |
+
+| Defect | Severity | Disposition |
+| --- | --- | --- |
+| D71-1 · Backlinks hang clipped at normal heights | Material | Resolved in cycle 73 |
+| Forced-color ring on the SVG folder toggle | Minor, pre-existing | Resolved in cycle 73 |
+| R1 / D73-1 · Backlinks clipped where the whole rail scrolls (32rem or less, including 1440 × 900 with a 32px default font) | Minor regression | Open. The Director scheduled the rail-level correction as the next styling cycle (74). [Backlog](DESIGN_BACKLOG.md) |
+| D3 · Contents clipped in the same mode | Minor, pre-existing | Open, closed by the same correction |
+| D71-2 · Backlinks hover and focus use the secondary ink, Contents the accent | Minor, pre-existing | Backlog |
+| D72-1 · Design-system callout figures and palette | Minor, documentation | Resolved at acceptance |
+| Unpublished callout types: heavy Quote; close abstract/info, note/abstract and tip/success; question and warning close under simulated deuteranopia | Minor | Backlog, before any of these types is published |
+| Safari before 16 ignores `overflow: clip`, so the Backlinks hang loses its left 8px there | Limitation | Backlog validation row |
+| P72-1 · Important reads quieter | Preference | Accepted |
+
+Disposition: cycles 72 and 73 are accepted for local use. Testing used Chromium only; Firefox, WebKit, native Safari and screen readers were not available.
+
 ## Cycle 70 · Line numbers on every code block
 
 Single commands now share the gutter and text alignment of multiline examples. Removing the two one-line exceptions in [custom.scss](quartz/styles/custom.scss) restores Quartz’s existing counter and row inset. In the [site configuration](quartz.ts), unlabelled Markdown code enters the same highlighter as plain text. This gives terminal output a numbered row for each line and the usual copy control. [Design system](DESIGN_SYSTEM.md#type-and-measure) · [Rejected fallback and correction](DESIGN_DECISIONS.md#default-numbering-for-code-blocks)

@@ -1,5 +1,21 @@
 # Design decisions
 
+## Review fixes and callout palette
+
+Cycles 71–73. [Progress record](DESIGN_PROGRESS.md#cycles-7173--review-fixes-and-callout-palette) · [Director's decision](design-evidence/review-fixes/director.md)
+
+| Decision | Reason |
+| --- | --- |
+| Reject hanging only the Backlinks list (cycle 71). | Quartz's `div:has(> .overflow)` rule gives the container `overflow-y: hidden`, which also clips horizontally. All three reviewers found a hovered or focused backlink missing the left 8px of its fill and ring, and the row ending 8px short. Cycle 73 keeps only the container's vertical clip and widens the list by its hang. [Hover and focus states](design-evidence/review-fixes/cycle-73/rail-1440-light.webp) |
+| Reject hanging the whole Backlinks container, as Contents hangs. | The divider above Backlinks would start 8px left of the graph card and the heading edge. |
+| Reject removing the Backlinks hang. | Backlinks text would again start 8px right of the Contents entries above it at every normal height. |
+| Reject `outline-color: CanvasText` for the folder toggle in forced colors. | It drew black or white beside links that take the system focus color. With `forced-color-adjust: auto` the toggle takes the identical ring under both system palettes. |
+| Remove `word-break: break-all` from prose inline code. | Across the 63 pages with inline code at four widths, it split 510 identifiers mid-token. Examples include `su` as `s` and `u`, and a log path broken before `-auth.log`. Whole tokens cost a median 1.2–2.1% of prose height on the pages that changed. |
+| Give each Explorer control its own focus ring instead of ringing the folder row. | A folder row holds two Tab stops, its toggle and its link. One ring around the row would hide which of them has focus. |
+| Reject clay `#d97757` for warning callouts. | At an OKLCH hue of 39° it sits 12° from danger and 1° from the site's rust accent. Warning, danger and interaction states would blur together. |
+| Keep the quieter Important callout. | The label, icon and box carry the meaning. In light mode the title contrast rose from 5.24:1 to 6.94:1. Reconsider if Important should read as a warning. |
+| Defer the short-window rail correction to cycle 74. | The owner closed this review without a further cycle. The fix belongs to the rail rule, not the Backlinks rule, and it also changes Contents, so it needs its own review. [Short-window comparison](design-evidence/review-fixes/cycle-73/short-rail-1440x500-light.webp) |
+
 ## Default numbering for code blocks
 
 With the highlighter’s global plain-text fallback enabled, all 11 Mermaid diagrams in the test build became numbered source listings. Cycle 70 applies the plain-text default to Markdown code nodes that have no language. The diagram renderer keeps the original Mermaid blocks, and Quartz generates a gutter for every code fence. [Phone comparison](design-evidence/line-numbers/390-light.webp)

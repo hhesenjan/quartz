@@ -560,6 +560,17 @@ body[data-slug="index"] .page-header {
       border-block-start: 1px solid var(--lightgray);
       padding-block-start: clamp(0.5rem, 1.5dvh, 0.875rem);
     }
+    // Hang the row fill as Contents does, so both lists start at their heading's text edge.
+    // Quartz clips the list's container on both axes; keep only the vertical clip.
+    > .backlinks {
+      overflow-x: visible;
+      overflow-y: clip;
+
+      > ul.overflow {
+        inline-size: calc(100% + 0.5rem);
+        margin-inline-start: -0.5rem;
+      }
+    }
     @media (height > 32rem) {
       // Split the rail evenly before capping each list at its content height.
       &:has(> .toc > .toc-header:not(.collapsed)):has(> .backlinks) > :is(.toc, .backlinks) {
@@ -966,7 +977,7 @@ footer,
     h3 {
       margin: 0;
       font-family: var(--headerFont);
-      font-size: 1.125rem;
+      font-size: var(--control-text-size);
       font-weight: 600;
       letter-spacing: -0.015em;
       line-height: 1.25;
@@ -1101,9 +1112,6 @@ footer,
     text-align: start;
     overflow-wrap: anywhere;
 
-    &:focus-visible {
-      outline-offset: -2px;
-    }
     .folder-title {
       color: inherit;
       font: inherit;
@@ -1138,6 +1146,10 @@ footer,
     text-decoration: underline;
     text-underline-offset: 0.15em;
   }
+  // The SVG toggle otherwise keeps its theme ink. Take the system focus ring the links receive.
+  .explorer .folder-icon {
+    forced-color-adjust: auto;
+  }
 }
 
 // Both navigation lists use the same hover, current and keyboard states.
@@ -1156,10 +1168,19 @@ footer,
     background-color: var(--nav-selection);
     color: var(--selection-ink);
   }
+}
+
+// A folder row holds two focus targets, its toggle and its link. Each draws the same ring.
+.toc .toc-content > li > a,
+.explorer :is(.nav-file-title, .folder-button, .folder-icon) {
   &:focus-visible {
     outline: 2px solid var(--tertiary);
     outline-offset: -2px;
   }
+}
+
+.explorer :is(.folder-button, .folder-icon) {
+  border-radius: 4px;
 }
 
 // Graph preview and dialog
@@ -1395,11 +1416,6 @@ body[data-slug="index"] .graph > .graph-outer {
   hyphens: auto;
   // Keep everyday words intact while allowing long terms to fit a narrow column.
   hyphenate-limit-chars: 10 4 4;
-
-  // Paths and identifiers can use the rest of the line without inserting hyphens.
-  code:not(:where(pre *, table *, nav *)) {
-    word-break: break-all;
-  }
 }
 
 .markdown-rendered
@@ -1625,6 +1641,42 @@ article .markdown-rendered :is(figure img, img[src*="/images/"]):not([src$=".svg
   text-decoration-style: dotted;
 }
 
+// Callout hues share the lightness and chroma of the warm reference accents, and each type keeps
+// its familiar hue family. Tint and border derive from the hue at Quartz's original strengths.
+.callout[data-callout] {
+  --color: #6a9bcc;
+  --border: color-mix(in srgb, var(--color) 26.7%, transparent);
+  --bg: color-mix(in srgb, var(--color) 6.3%, transparent);
+
+  &[data-callout="abstract"] {
+    --color: #5e9cb6;
+  }
+  &:is([data-callout="info"], [data-callout="todo"]) {
+    --color: #55a0a8;
+  }
+  &[data-callout="tip"] {
+    --color: #788c5d;
+  }
+  &[data-callout="success"] {
+    --color: #5d956d;
+  }
+  &[data-callout="question"] {
+    --color: #bb9951;
+  }
+  &[data-callout="warning"] {
+    --color: #cd854b;
+  }
+  &:is([data-callout="failure"], [data-callout="danger"], [data-callout="bug"]) {
+    --color: #c25e55;
+  }
+  &[data-callout="example"] {
+    --color: #876ca5;
+  }
+  &[data-callout="quote"] {
+    --color: var(--secondary);
+  }
+}
+
 .callout-title {
   color: color-mix(in srgb, var(--color) 55%, var(--dark));
 
@@ -1816,6 +1868,8 @@ pre code[data-theme] span[data-token-type="comment"] {
     &:has(> code.mermaid) {
       // Both diagram controls sit above the drawing, including its topmost labels.
       padding-block-start: calc(var(--code-copy-size) + 0.5rem);
+      // Like a code figure, keep Copy and Expand beneath the sticky phone toolbar.
+      isolation: isolate;
     }
     > code.mermaid:not(:has(svg)) {
       white-space: pre-wrap;
@@ -2697,9 +2751,6 @@ pre code[data-theme] span[data-token-type="comment"] {
     --tree-label-gap: 0.3rem;
     --tree-row-padding: calc((var(--tree-toggle-size) - var(--tree-line-height)) / 2);
 
-    .folder-icon:focus-visible {
-      outline-offset: -2px;
-    }
     &:not(.collapsed):has(> .mobile-explorer:not(.hide-until-loaded)) {
       overflow: visible;
 

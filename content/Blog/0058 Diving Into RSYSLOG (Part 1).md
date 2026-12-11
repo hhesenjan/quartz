@@ -74,7 +74,7 @@ if $programname startswith "sshd" or $programname startswith "unix_chkpwd" then 
                protocol="tcp"
                template="RSYSLOG_SyslogProtocol23Format"
                action.resumeRetryCount="-1"
-               action.resumeIntervals="10"
+               action.resumeInterval="10"
                queue.type="LinkedList"
                queue.filename="fwd_auth"
                queue.maxDiskSpace="1g"

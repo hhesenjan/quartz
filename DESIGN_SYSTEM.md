@@ -12,10 +12,10 @@ The constrained article measure and underlined prose links draw on [Anthropic’
 | Article title | Source Serif 4, 450 | Scales with the header container, 28–44px, 1.12 line height. |
 | Article sections | Source Serif 4, 450 | H1 26–32px, H2 22–28px, H3 18–21px. H4–H6 use SN Pro semibold. |
 | Archive titles | Source Serif 4, 500 | 16px on compact phone rows and approximately 17–19px on wider rows. Dates and tags use 14px SN Pro. |
-| Navigation, TOC and backlinks | SN Pro, 450–600 | 15px navigation text. The Explorer uses ink and a fill for the current page. In forced colors its current file or folder has an underline. The current contents link also uses weight. Keyboard focus has a separate outline. |
+| Navigation, TOC and backlinks | SN Pro, 450–600 | 15px navigation text. The Explorer uses ink and a fill for the current page. In forced colors its current file or folder has an underline. The current contents link also uses weight. The Explorer, Recent posts and Contents headings are 16px. Folder toggles, folder links, file links and contents links share a 2px accent focus ring inside their boxes, which takes the system focus color in forced colors. |
 | Metadata, captions and tables | SN Pro for UI and tables | 14px dates, tags, table text and captions. Article image captions inherit the article family. |
 | Search | SN Pro | 16px input and result heading. Preview typography follows the type of content being previewed. |
-| Inline code, commands, terminal output and code blocks | TX-02 (Berkeley Mono) | Inline and fenced code share the 0.90625rem size token (14.5px with a 16px browser default). Sticky line numbers inherit that size. Inline code uses regular weight. A direct `strong` or `b` parent selects the bold face. Italic style is inherited. Blocks use a 1.375rem line height (22px at the default setting). On light screens, authored titles use Bold (700), and automatic language labels and block text use Medium (500). These three roles use Regular (400) on dark screens and in print. Comments and line numbers use Regular (400), and keywords use Bold (700). |
+| Inline code, commands, terminal output and code blocks | TX-02 (Berkeley Mono) | Inline and fenced code share the 0.90625rem size token (14.5px with a 16px browser default). Sticky line numbers inherit that size. Inline code uses regular weight. A direct `strong` or `b` parent selects the bold face. Italic style is inherited. Blocks use a 1.375rem line height (22px at the default setting). On light screens, authored titles use Bold (700), and automatic language labels and block text use Medium (500). These three roles use Regular (400) on dark screens and in print. Comments and line numbers use Regular (400), and keywords use Bold (700). Inline code keeps tokens whole: lines break at spaces and hyphens, and only a token longer than the line breaks within itself. |
 | Signature | Mr De Haviland | Reserved for the author’s signature on Home. |
 
 The sizing study used the same Azure article, archive and search query at 390, 900 and 1440 CSS pixels in both themes. Source Serif 4 produced median full lines of **42, 75 and 75 characters** at those widths. The former family produced 41, 73 and 75. The browser’s system serif fallback reached 90 on desktop. Increasing archive titles to 20px wrapped four of the first five phone titles and showed fewer whole entries. The chosen scale preserves the distinction between browsing and reading. Featured cards, excerpts and subtitles have no dedicated slot in this site’s current templates.
@@ -44,6 +44,23 @@ The current shared code scale was compared at 14, 14.5 and 15px using the same A
 
 Use near-black only for secondary surfaces. Selected rows use a distinct fill and text color. Prose links are underlined even at rest. Code keeps its separate neutral surface and syntax colors. Within fences, ordinary text selection uses the code surface ink and gray selection fill, including on highlighted lines. System selection colors take precedence in forced colors. Respect operating-system high-contrast colors.
 
+Callout hues sit at lightness and chroma similar to the warm reference accents, and each type keeps its familiar hue family:
+
+| Callout type | Hue |
+| --- | --- |
+| note | `#6a9bcc` |
+| tip and Important | `#788c5d` |
+| abstract | `#5e9cb6` |
+| info and todo | `#55a0a8` |
+| success | `#5d956d` |
+| question | `#bb9951` |
+| warning | `#cd854b` |
+| failure, danger and bug | `#c25e55` |
+| example | `#876ca5` |
+| quote | the secondary ink |
+
+Tint and border derive from each hue at 6.3% and 26.7%. Unknown types use the note hue.
+
 ### Opacity and interaction states
 
 | Element | Treatment | Evidence on rendered surfaces |
@@ -52,7 +69,7 @@ Use near-black only for secondary surfaces. Selected rows use a distinct fill an
 | Archive rows and panels | Use opaque page and panel fills. Archive separators mix 65% rule with the page color. | Row alignment, text weight and spacing distinguish titles and dates even where the decorative rule is faint. |
 | Search | The overlay uses 75% page color with a 2px backdrop blur. Hover uses the selection fill. Arrow-key selection adds a 2px inset outline around the option controlled by the input. Tabbing into the results gives the focused link its own outline. | The outline has 7.06:1 contrast against the selected fill in light mode and 11.91:1 in dark. It remains visible in forced colors. |
 | Article code | Keep TX-02 text at full opacity. Use `--highlight` behind inline runs and `--panel` on blocks. | Inline text measures 14.73:1 in light mode and 13.88:1 in dark mode. |
-| Callouts | Title and icon use 55% of the callout hue mixed with theme text. The fold arrow uses the same ink at its existing 80% opacity. Masked icons use system text ink in forced colors. | On the tinted Azure “PowerShell Version” callout, the arrow measures 3.61:1 light and 7.60:1 dark. |
+| Callouts | Title and icon use 55% of the callout hue mixed with theme text. The fold arrow uses the same ink at its existing 80% opacity. Masked icons use system text ink in forced colors. | On the tinted Azure “PowerShell Version” callout, the title measures 6.94:1 light and 9.99:1 dark, and the arrow 4.28:1 and 6.61:1. |
 | Graph | Edges and nodes have dedicated solid inks. The renderer dims unrelated elements to 20% on hover and brings the hovered label to full opacity. | The resting local edge measures 3.57:1 light and 4.24:1 dark. Zoom and hover reveal labels in the theme’s primary ink. |
 
 ## Layout and controls
@@ -61,7 +78,7 @@ Use near-black only for secondary surfaces. Selected rows use a distinct fill an
 - Phone gutters grow from 1rem to 1.5rem and respect safe-area insets. Toolbar controls can use part of the outer gutter at very narrow widths. The page scrolls vertically; wide tables and code scroll within their own boxes. A table’s right edge fades while more columns are offscreen and clears at the end.
 - Article images and embedded SVG diagrams have 7px corners. For a standalone diagram immediately followed by its caption, reserve up to 24rem of reading width before honoring a smaller authored percentage. The diagram fits the column on phones and keeps a 0.375rem gap to its caption. The five IACS illustrations declare their native pixel dimensions in the article. Their shared style sets a fluid height so the browser reserves the correct proportions before download. Other images take their vertical space from the containing paragraph. Headings own the gap to the content they introduce. Home certification links share one horizontally scrollable row. The two short status values stay beside their row labels. Refreshing Home restores the table’s position in that tab. A fresh visit starts at the first column. In narrow archives the headline takes its own line, with metadata below. In wider archives the date column reserves 7rem and can expand to fit dates when readers increase the browser’s minimum font size. Long archive tags can wrap within their column.
 - Let article images with missing or automatic dimensions participate in layout even outside the viewport. This keeps focus scrolling stable once the browser knows their dimensions. The fixed black connectors in the external framework SVG need a light backing in dark mode.
-- Where the desktop rail contains an expanded Contents and Backlinks, each section initially requests 50% of the space, up to its content height. The lists scroll independently if needed. At heights of 32rem or less, the whole rail scrolls.
+- Where the desktop rail contains an expanded Contents and Backlinks, each section initially requests 50% of the space, up to its content height. The lists scroll independently if needed. Both lists hang their row fills 0.5rem to the left, so their text starts at the heading edge. At heights of 32rem or less, the whole rail scrolls. In that mode it still clips the hang; [cycle 74](DESIGN_BACKLOG.md) is scheduled to correct this.
 - Foldable callouts use native HTML disclosures inside the original callout blockquote. The arrow sits at the trailing edge of the summary, and keyboard focus encloses the control. Closed content leaves the Tab order and accessibility tree. A Search title match leaves that disclosure in its authored state. A highlighted body match opens the enclosing disclosures and scrolls the match into view. [Phone disclosure and focus](design-evidence/callout-review/corrected/disclosures-390.webp)
 - The mobile Explorer drawer covers the viewport edge to edge. Its padding keeps labels clear of safe-area insets. The file tree scrolls above Recent blog posts. The same three links appear below Explorer in the wider sidebar. On short screens the posts can scroll within their own area while the open drawer holds the underlying page still.
 - Keep native keyboard focus visible. The first tab stop in the default frame skips the toolbar and focuses main content. Search, Explorer, reader mode and the graph return the reader to a useful control when dismissed.
@@ -87,4 +104,4 @@ Every standard `mermaid` fence uses the shared centering rule automatically. For
 
 Expand opens the drawing at its article size, centered between Close and the zoom controls. Scale it down only when necessary to show the whole diagram. Readers can zoom with the buttons and pan by dragging or using the arrow keys. Reset restores the centered opening scale for the current viewport. Opening focuses Close. Closing with the button, Escape or the backdrop returns focus to the invoking Expand button at the same reading position.
 
-Reserve room above each embedded Mermaid drawing for Copy and Expand. Copy remains available while the module loads. Raw diagram source preserves indentation and wraps long lines within the reading column until the SVG exists. The Quartz plugin assigns Expand an inline right offset when it binds the action. At that point the text label and icon are visible for mouse, touch and keyboard users. The gap between controls follows the reader’s font preference, including live changes. Only the original Copy button stays visible and focusable if Quartz initializes the block again. [Phone article comparison](design-evidence/mermaid-viewer/390-light-inline.webp) · [Desktop viewer comparison](design-evidence/mermaid-scale/1440-dark-expanded.webp)
+Reserve room above each embedded Mermaid drawing for Copy and Expand. Both pass beneath the sticky phone toolbar. Copy remains available while the module loads. Raw diagram source preserves indentation and wraps long lines within the reading column until the SVG exists. The Quartz plugin assigns Expand an inline right offset when it binds the action. At that point the text label and icon are visible for mouse, touch and keyboard users. The gap between controls follows the reader’s font preference, including live changes. Only the original Copy button stays visible and focusable if Quartz initializes the block again. [Phone article comparison](design-evidence/mermaid-viewer/390-light-inline.webp) · [Desktop viewer comparison](design-evidence/mermaid-scale/1440-dark-expanded.webp)
