@@ -102,3 +102,7 @@ The `remote-auth.log.1` is the *Delay Compress* while the `remote-auth.log.2.gz`
 Logrotate is commonly used with RSYSLOG to archive the log data. The purpose with Logrotate is to ensure we are following the organization's data retention policies, and in urgent situations where old data is required.
 
 Hopefully, this article was useful and interesting. I'll continue learning and creating more articles about RSYSLOG.
+
+## See also
+
+- [[0058 Diving Into RSYSLOG (Part 1).md|Diving Into RSYSLOG (Part 1)]]

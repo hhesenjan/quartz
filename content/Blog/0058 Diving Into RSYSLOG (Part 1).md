@@ -114,3 +114,7 @@ With the event data we received from these different data sources, we could perf
 ## Conclusion
 
 RSYSLOG is a great way of collecting, transforming, and routing event data. We have only touched the surface but there are many things we can do such as implementing logrotate to compress and preserve log data. Its also possible to implement a notification system. I'll be diving deeper into RSYSLOG in the coming weeks. 
+
+## See also
+
+- [[0059 Diving Into RSYSLOG (Part 2).md|Diving Into RSYSLOG (Part 2)]]
