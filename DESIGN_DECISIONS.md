@@ -1,5 +1,22 @@
 # Design decisions
 
+## Cycle 75 · Article images and missing pages
+
+| Decision | Reason |
+| --- | --- |
+| Reject the first image focus treatment. | The ordinary screenshot outline won the cascade even during keyboard focus. Moving the focus rule after it restores a [visible ring](design-evidence/cycle-75/ring-390-light.webp) without increasing specificity. |
+| Reject a zero minimum height for the viewer surface. | At 320 × 320 with doubled text, the controls consumed all the available height. Compact margins and a 96px minimum preserve the [drawing and controls](design-evidence/cycle-75/short-dark.webp). The dialog can scroll if needed. |
+| Keep the original transparent artwork. | Only the mailbox drawing needs a dark backing in light mode. The asset stays unchanged, and the same rule covers the article and enlarged view. |
+| Remove two references to an unpublished article. | The current article numbered 0055 covers another topic. The two sensor articles still link to each other. The other two stale links have published matches. |
+
+## Cycle 74 · Navigation, code and search
+
+| Decision | Reason |
+| --- | --- |
+| Replace the persistent tablet sidebar on short landscape touch screens. | At 844 × 390 the file tree held one wrapped title. The [drawer](design-evidence/cycle-74/one844-light-drawer.webp) makes room for multiple rows and frees 103px of article width. The first draft omitted the menu stroke supplied by Quartz below 801px. The landscape rule now supplies it. |
+| Reject HTML flowchart labels in search previews. | When Mermaid moved the drawing into the preview, the measured labels wrapped inside their fixed boxes and lost the role after “Server”. Waiting for TX-02 and using SVG flowchart labels preserved the [full text](design-evidence/cycle-74/home900-light-diagram.webp). The article still uses the Quartz viewer. |
+| Retain larger folder targets despite occasional wrapping. | The folder control and link are distinct actions. A minimum 24px toggle gives the pointer more room while preserving the glyph size and file tree guides. |
+
 ## Review fixes and callout palette
 
 Cycles 71–73. [Progress record](DESIGN_PROGRESS.md#cycles-7173--review-fixes-and-callout-palette) · [Director's decision](design-evidence/review-fixes/director.md)

@@ -1,5 +1,63 @@
 # Quartz V5 design review
 
+## Cycle 75 · Article images and missing pages
+
+**13 December 2026.** [Screenshot index](design-evidence/cycle-75/README.md) · [Decision record](DESIGN_DECISIONS.md#cycle-75--article-images-and-missing-pages)
+
+The accepted baseline and both candidate builds include the same local RSYSLOG edits. The 54 baseline pairs cover nine pages at 390, 900 and 1440px in light and pure-black dark modes. Twelve additional captures show expanded images. Eight pairs compare the first candidate with the corrected focus and short-screen states.
+
+- [quartz.ts](quartz.ts) registers the [image transformer](quartz/plugins/transformers/imageDimensions.ts). It reads metadata from known local assets using the existing Sharp dependency. The [tests](quartz/plugins/transformers/imageDimensions.test.ts) cover relative and absolute paths, automatic and authored sizes, percentage styles, missing files and external sources. [custom.scss](quartz/styles/custom.scss) preserves proportions.
+- [navigationHighlights.inline.ts](quartz/components/scripts/navigationHighlights.inline.ts) registers article images with the [existing viewer](quartz/components/scripts/mermaidViewer.ts). The [mailbox article](content/Blog/0011%20Dynamic%20Group%20for%20Shared%20Mailboxes.md) gains a description, and its transparent illustration has a [dark backing in light mode](design-evidence/cycle-75/mailbox-390-light.webp).
+- Corrected the links in Blog 0009 and Exploit Development 0003. Removed the unavailable article from the related lists in Blog 0018 and 0052. The two remaining reciprocal links work. The [404 component](quartz/components/pages/404.tsx) keeps Quartz’s case recovery script and adds the blog archive alongside Home. Its [layout](design-evidence/cycle-75/404-1440-light.webp) follows the reading measure.
+
+### Independent assessments
+
+Each reviewer examined the paired screenshots and isolated production previews independently, then retested the revision. Checks included Home, Blog, 404, mailbox, tutorial, RSYSLOG, search, navigation, graph, code, theme and page transitions.
+
+| Reviewer | First candidate | Corrected candidate |
+| --- | --- | --- |
+| Visual Design | **APPROVE** at 390, 900 and 1440px in both themes. Improved diagram contrast and 404 hierarchy. An extra touch cue was optional. | **APPROVE**. Confirmed the focus ring, visible controls and preserved serif hierarchy and TX-02. The compact shared controls stay within the visual scope. |
+| Responsive and Accessibility | **REVISE**. The ordinary image frame obscured keyboard focus, a material defect. At 320 × 320 with doubled text, wrapped controls left no image height. | **APPROVE**. At 320–1440px, both themes retained visible focus after Escape. Both viewers kept 117px of drawing height with doubled text. Reflow, reduced motion, activation, zoom, pan and return passed. |
+| CSS and Quartz V5 | **REVISE**. Equal specificity let the later decorative frame override the focus ring. The transformer preserved authored dimensions and avoided new dependencies. | **APPROVE**. Moving the rule restored the 2px accent ring at a 3px offset without raising specificity. The scoped compact margins and minimum surface preserve both viewers, graph colors and typography. |
+
+The first candidate was returned for revision. The correction moved the [focus rule](design-evidence/cycle-75/ring-390-light.webp) below the normal outline, reserved a 96px minimum viewing area and allowed scrolling if the [short-screen controls](design-evidence/cycle-75/short-dark.webp) need extra room.
+
+### Validation and disposition
+
+Each production build emitted 807 files. All 164 HTML paths and 450 preformatted blocks matched. Of 2,966 internal links in main content, four paths were broken initially. All 2,965 final links have local destinations. The test checked paths, excluding external links and fragment targets.
+
+All 383 image occurrences on 57 pages have numeric dimensions. The 378 generated pairs matched source metadata, and five authored IACS tags were byte-identical. An isolated article-column comparison at all three widths found no rendered size difference above 1px. Holding then releasing the image requests for the mailbox, ten-image tutorial, IACS and SVG articles moved the footer by 0px at both 390 and 1440px. The tutorial previously shifted by 1,730 and 3,494px respectively.
+
+All 171 tests passed on both candidates. Prettier passed for the changed TypeScript and SCSS. The source diff passed whitespace checks. TypeScript reported only the previously documented dependency issues in `micromorph` and `remark-parse/lib`. Browser checks used Brave with Chromium 159 and emulated viewports. Physical devices, screen readers and other browser engines were outside this cycle.
+
+**Design Director — ACCEPT.** The revised build received three approvals. The director independently confirmed the unchanged mailbox dimensions, legible light-mode labels, focus after Escape, usable 117px viewer at doubled text size and consistent 404 recovery links. No material regression remained. A more visible touch cue and additional editorial descriptions are optional follow-ups.
+
+## Cycle 74 · Navigation, code and search
+
+**Accepted on 13 December 2026.** [All 56 paired screenshots](design-evidence/cycle-74/README.md) show the earlier build on the left and the reviewed build on the right. Both builds include the same local RSYSLOG edits.
+
+- [custom.scss](quartz/styles/custom.scss) gives the [short rail](design-evidence/cycle-74/one1440-dark-backlinks.webp) room for both focus rings, unifies navigation accents, increases folder targets to at least 24px and shares the rail spacing and control radius. A [code scroll shadow](design-evidence/cycle-74/two390-light-code.webp) clears at the last column. The certification table now has one style owner. [Home](content/index.md) retains its markup and text.
+- [navigationHighlights.inline.ts](quartz/components/scripts/navigationHighlights.inline.ts) and the stylesheet use the same phone boundaries for Explorer, Search and the graph. [Landscape phones](design-evidence/cycle-74/one844-light.webp) use the [drawer](design-evidence/cycle-74/one844-dark-drawer.webp). At 844 × 390 the article grew from 585 to 688px wide and the tree from 77 to 175px tall.
+- [mermaidViewer.ts](quartz/components/scripts/mermaidViewer.ts) draws [static diagrams in Search](design-evidence/cycle-74/home900-dark-diagram.webp) and keeps the source readable if loading fails. Before review, browser checks caught a missing landscape menu stroke and clipped node labels. The corrected build sets the stroke, loads TX-02 before measurement and requests SVG flowchart labels. [Decision record](DESIGN_DECISIONS.md#cycle-74--navigation-code-and-search)
+
+### Independent assessments
+
+Each reviewer inspected live production previews and paired captures in both themes, including Home, Blog, both RSYSLOG articles, navigation, search, code, graphs and layout changes. Initial decisions were collected separately.
+
+| Reviewer | Decision | Findings |
+| --- | --- | --- |
+| Visual Design | **APPROVE** | Across 64 checks at 390, 844, 900 and 1440px, plus 1440 × 500 focus checks, the new drawer, shared radius and accent preserved alignment, serif hierarchy, SN Pro navigation and TX-02. No page overflow or missing diagram labels. Extra wrapping in narrow Explorer rows was a minor tradeoff. Recheck the drawer when upgrading Explorer. |
+| Responsive and Accessibility | **APPROVE** | Checked 320–1440px, 32px default text, forced colors, reduced motion, rotation, keyboard panning, Tab, Escape and focus return. Both 8px and 16px clips were resolved. Backlinks focus contrast measured 5.77:1 light and 10.65:1 dark. Shared sizing and layout rules kept controls legible. No material defect. |
+| CSS and Quartz V5 | **APPROVE** | At 390, 844, 900, 1200 and 1440px, the graph, reader mode, sticky gutter, fonts and both palettes held. Home table width stayed 785px. The preview rendered RSYSLOG and six Azure diagrams. No additional dependency or important declaration. Low maintenance risk from the pinned renderer URL. The requested aligned search captures were repeated with the preview block at the same height. |
+
+### Validation and disposition
+
+Both isolated Quartz production builds emitted 807 files. All 164 HTML paths matched and 450 preformatted blocks were byte-identical. All 169 unit tests passed. Prettier passed on the changed SCSS and TypeScript, and the source diff passed whitespace checks. TypeScript still reports the baseline dependency diagnostics for `micromorph` and `remark-parse/lib`. No new diagnostics appeared.
+
+Brave (Chromium 159) showed both focused lists inside the scrollport at 1200 × 512 and 1440 × 512, 500 and 400 in both themes. With reduced motion, touch tests crossed the 800/801, 1000/1001 and 500/501 boundaries, opened the drawer, verified background isolation and returned focus with Escape. An initial background-tab resize check was repeated in the foreground so the browser dispatched media changes before measurement. Physical devices, screen readers and other browser engines were outside this cycle.
+
+**Design Director — ACCEPT.** Independent checks confirmed the wider landscape article, complete rail outlines, all four diagram labels, motion preference and keyboard behavior. No material regression remained. The larger folder targets justify occasional extra wrapping. Recheck the Explorer and Mermaid integrations when upgrading plugins.
+
 ## Cycles 71–73 · Review fixes and callout palette
 
 A December stylesheet review found three defects and two inconsistencies. All changes are in [custom.scss](quartz/styles/custom.scss):

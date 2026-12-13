@@ -6,10 +6,15 @@ const NotFound: QuartzComponent = ({ cfg, ctx }: QuartzComponentProps) => {
   const baseDir = ctx.argv.serve ? "/" : url.pathname
 
   return (
-    <article class="popover-hint">
-      <h1>404</h1>
+    <article class="popover-hint not-found">
+      <h1>
+        <span>404</span> {i18n(cfg.locale).pages.error.title}
+      </h1>
       <p>{i18n(cfg.locale).pages.error.notFound}</p>
-      <a href={baseDir}>{i18n(cfg.locale).pages.error.home}</a>
+      <nav aria-label="Site navigation">
+        <a href={baseDir}>{i18n(cfg.locale).pages.error.home}</a>
+        <a href={`${baseDir.replace(/\/$/, "")}/blog/`}>Browse the blog</a>
+      </nav>
       <script
         dangerouslySetInnerHTML={{
           __html: `

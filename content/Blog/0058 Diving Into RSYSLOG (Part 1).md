@@ -2,7 +2,7 @@
 title: "Diving Into RSYSLOG (Part 1)"
 created: 2026-11-29
 modified: 2026-11-29
-tags: ["Azure", "Linux"]
+tags: ["Linux", "Azure"]
 draft: false
 ---
 

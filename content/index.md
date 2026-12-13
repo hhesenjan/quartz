@@ -15,36 +15,6 @@ I built this blog in 2023 to share projects, troubleshooting notes, and tutorial
 
 Cybersecurity is a field that moves fast, so continuous learning is a big part of the job. That is why I'm working on getting the certifications below.
 
-<style>
-.certs-table-quartz {
-  border-collapse: collapse;
-  width: 100%;
-  font-size: 0.85rem;
-  font-family: var(--bodyFont);
-  color: var(--darkgray);
-}
-.certs-table-quartz th,
-.certs-table-quartz td {
-  padding: 4px 10px;
-  border: 1px solid var(--lightgray);
-  text-align: left;
-  vertical-align: top;
-}
-.certs-table-quartz th {
-  white-space: nowrap;
-  color: var(--dark);
-  background-color: var(--light);
-}
-.certs-table-quartz a {
-  color: var(--secondary);
-  text-decoration: none;
-}
-.certs-table-quartz a:hover {
-  color: var(--tertiary);
-  text-decoration: underline;
-}
-</style>
-
 <table class="certs-table-quartz">
   <tr>
     <th>Obtained</th>

@@ -3,6 +3,8 @@
 
 $landscape-phone: "(pointer: coarse) and (orientation: landscape) and (800px < width <= 1000px) and (height <= 500px)";
 $meta-gap: 0.375rem;
+$control-radius: 4px;
+$rail-inset: 0.5rem;
 // Paint past the sticky toolbar's edges so scrolling image outlines stay behind it.
 $toolbar-gutter-fill:
   var(--page-gutter) 0 var(--light),
@@ -424,16 +426,6 @@ body[data-slug="index"] .page-header {
   }
 }
 
-// Wide phones have room for the tablet sidebar, but very little height for its tree.
-@media screen and #{$landscape-phone} {
-  :root {
-    --page-top: 1rem;
-  }
-  .page[data-frame="default"] > #quartz-body {
-    grid-template-columns: clamp(12rem, 24vw, 15rem) minmax(0, var(--reading-width));
-  }
-}
-
 @media all and ($desktop) {
   .page[data-frame="default"] {
     max-inline-size: min(86rem, 96%);
@@ -458,7 +450,7 @@ body[data-slug="index"] .page-header {
   }
 }
 
-@media all and not ($mobile) {
+@media screen and (width > #{map.get($breakpoints, mobile)}) and (not (#{$landscape-phone})) {
   .page > #quartz-body .page-header {
     margin-top: var(--page-top);
   }
@@ -505,7 +497,7 @@ body[data-slug="index"] .page-header {
     :is(button.darkmode, button.readermode) {
       position: relative;
       width: 2.125rem;
-      border-radius: 4px;
+      border-radius: $control-radius;
 
       svg {
         inset: 50% auto auto 50%;
@@ -567,8 +559,8 @@ body[data-slug="index"] .page-header {
       overflow-y: clip;
 
       > ul.overflow {
-        inline-size: calc(100% + 0.5rem);
-        margin-inline-start: -0.5rem;
+        inline-size: calc(100% + $rail-inset);
+        margin-inline-start: -$rail-inset;
       }
     }
     @media (height > 32rem) {
@@ -580,10 +572,10 @@ body[data-slug="index"] .page-header {
     }
     > .toc {
       min-block-size: 0;
-      margin-inline-start: -0.5rem;
+      margin-inline-start: -$rail-inset;
 
       > .toc-header {
-        padding-inline-start: 0.5rem;
+        padding-inline-start: $rail-inset;
       }
       > .toc-content {
         min-block-size: 0;
@@ -606,6 +598,9 @@ body[data-slug="index"] .page-header {
     }
     // In a short desktop window scroll the whole rail so each list remains readable.
     .page > #quartz-body .sidebar.right {
+      // Keep the hanging edges of both lists inside the scrollport.
+      padding-inline-start: $rail-inset;
+      margin-inline-start: -$rail-inset;
       overflow-y: auto;
       overscroll-behavior-y: contain;
       scrollbar-width: thin;
@@ -663,20 +658,16 @@ body[data-slug="index"] .page-header {
     }
     a {
       display: block;
-      padding: 0.25rem 0.5rem;
-      border-radius: 4px;
+      padding: 0.25rem $rail-inset;
       color: var(--gray);
       font-size: var(--navigation-size);
       font-weight: 450;
       line-height: 1.4;
       overflow-wrap: anywhere;
 
-      &:is(:hover, :focus-visible) {
-        background: var(--panel);
-        color: var(--secondary);
-      }
       &:focus-visible {
-        outline-offset: -2px;
+        background: var(--panel);
+        color: var(--tertiary);
       }
     }
   }
@@ -784,6 +775,15 @@ footer,
       box-sizing: border-box;
       min-inline-size: 0;
       padding: 1.25rem clamp(1rem, 2.3vw, 2rem);
+
+      // Search embeds a static drawing without the article's toolbar.
+      pre:has(> code.mermaid) {
+        padding-block-start: 0;
+
+        > button {
+          display: none;
+        }
+      }
     }
     .search-layout > .results-container .result-card {
       padding: 0.8rem 0.95rem;
@@ -1002,7 +1002,7 @@ footer,
     }
     > li > a {
       display: block;
-      padding: 0.25rem 0.375rem 0.25rem 0.5rem;
+      padding: 0.25rem 0.375rem 0.25rem $rail-inset;
       font-size: var(--navigation-size);
       font-weight: 450;
       line-height: 1.4;
@@ -1035,7 +1035,7 @@ footer,
     position: relative;
     margin: 0;
     padding: 0.375rem;
-    border-radius: 4px;
+    border-radius: $control-radius;
     font-family: var(--bodyFont);
 
     &:focus-within {
@@ -1076,7 +1076,7 @@ footer,
 }
 
 .explorer {
-  --tree-toggle-size: 1.25rem;
+  --tree-toggle-size: max(24px, 1.5rem);
   --tree-label-gap: 0.25rem;
   --tree-row-padding: 0.375rem;
   --tree-line-height: 1.3125rem;
@@ -1152,10 +1152,11 @@ footer,
   }
 }
 
-// Both navigation lists use the same hover, current and keyboard states.
+// Navigation lists share hover and keyboard treatments.
+.sidebar.right > .backlinks > ul.overflow a,
 .toc .toc-content > li > a,
 .explorer :is(.nav-file-title, .folder-container) {
-  border-radius: 4px;
+  border-radius: $control-radius;
 
   @media (hover: hover) {
     &:hover {
@@ -1163,6 +1164,10 @@ footer,
       background-color: var(--panel);
     }
   }
+}
+
+.toc .toc-content > li > a,
+.explorer :is(.nav-file-title, .folder-container) {
   &:is([aria-current], .active),
   &:has(> div > .folder-button[aria-current]) {
     background-color: var(--nav-selection);
@@ -1171,6 +1176,7 @@ footer,
 }
 
 // A folder row holds two focus targets, its toggle and its link. Each draws the same ring.
+.sidebar.right > .backlinks > ul.overflow a,
 .toc .toc-content > li > a,
 .explorer :is(.nav-file-title, .folder-button, .folder-icon) {
   &:focus-visible {
@@ -1180,7 +1186,7 @@ footer,
 }
 
 .explorer :is(.folder-button, .folder-icon) {
-  border-radius: 4px;
+  border-radius: $control-radius;
 }
 
 // Graph preview and dialog
@@ -1191,7 +1197,7 @@ footer,
   margin: 0.5rem;
   padding: 0.375rem 0.875rem;
   border: 1px solid var(--lightgray);
-  border-radius: 4px;
+  border-radius: $control-radius;
   background: var(--light);
   color: var(--dark);
   font: 500 var(--caption-size)/1.4 var(--bodyFont);
@@ -1505,6 +1511,117 @@ body[data-slug="index"] .graph > .graph-outer {
   border-radius: 7px;
 }
 
+.markdown-rendered dialog.mermaid-viewer {
+  box-sizing: border-box;
+  inline-size: min(calc(100% - 1rem), max(48rem, 80vw));
+  block-size: min(calc(100dvh - 1rem), max(26rem, 80dvh));
+  max-inline-size: none;
+  max-block-size: none;
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--lightgray);
+  border-radius: 5px;
+  color: var(--dark);
+  background: var(--light);
+
+  &[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(96px, 1fr) auto;
+  }
+  &::backdrop {
+    background: rgb(0 0 0 / 50%);
+    backdrop-filter: blur(4px);
+  }
+  .mermaid-dialog-close,
+  .mermaid-controls {
+    justify-self: end;
+  }
+  .mermaid-viewport {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    margin-inline: 0.25rem;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: pinch-zoom;
+    user-select: none;
+
+    &:active {
+      cursor: grabbing;
+    }
+    > img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      object-fit: contain;
+      transform: var(--diagram-transform);
+      content-visibility: visible;
+    }
+    > svg {
+      display: block;
+      width: min(100%, var(--diagram-width));
+      height: auto;
+      max-height: 100%;
+      transform: var(--diagram-transform);
+    }
+  }
+  .mermaid-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    margin: 0.5rem;
+
+    button {
+      min-inline-size: 44px;
+      min-block-size: 44px;
+      padding: 0.375rem 0.625rem;
+      border: 1px solid var(--lightgray);
+      border-radius: $control-radius;
+      color: var(--dark);
+      background: var(--light);
+      font: 500 var(--caption-size)/1.4 var(--bodyFont);
+      cursor: pointer;
+
+      &:is(:hover, :focus-visible) {
+        background: var(--highlight);
+      }
+      &[aria-disabled="true"] {
+        color: var(--gray);
+        cursor: default;
+      }
+    }
+  }
+  button:focus-visible {
+    outline: 2px solid var(--tertiary);
+    outline-offset: 1px;
+  }
+
+  @media (max-height: 400px) {
+    .mermaid-dialog-close,
+    .mermaid-controls {
+      margin: 4px;
+    }
+    .mermaid-controls button {
+      padding-inline: 0.375rem;
+    }
+  }
+}
+
+// Keep the intrinsic ratio when the article or a percentage width constrains an image.
+.markdown-rendered img[data-intrinsic] {
+  block-size: auto;
+  content-visibility: visible;
+}
+
+// The mailbox drawing has white labels on transparent pixels.
+:root[saved-theme="light"] img[src$="/0011-dynamic-group-for-shared-mailbox-01.png" i] {
+  background-color: #101010;
+}
+
 // Skipping an unsized image can leave keyboard focus below the viewport.
 .markdown-rendered img:is(:not([width][height]), [width="auto"], [height="auto"]) {
   content-visibility: visible;
@@ -1513,6 +1630,15 @@ body[data-slug="index"] .graph > .graph-outer {
 article .markdown-rendered :is(figure img, img[src*="/images/"]):not([src$=".svg" i]) {
   outline: 1px solid color-mix(in srgb, var(--lightgray) 80%, var(--light));
   outline-offset: 0;
+}
+
+article .markdown-rendered img[aria-haspopup="dialog"] {
+  cursor: zoom-in;
+
+  &:focus-visible {
+    outline: 2px solid var(--tertiary);
+    outline-offset: 3px;
+  }
 }
 
 .markdown-rendered > .article-diagram {
@@ -1861,9 +1987,22 @@ pre code[data-theme] span[data-token-type="comment"] {
     max-inline-size: 100%;
     overscroll-behavior-x: contain;
 
-    &:has(> code:not(.mermaid)):focus-visible {
-      outline: 2px solid var(--gray);
-      outline-offset: 2px;
+    &:has(> code:not(.mermaid)) {
+      &:focus-visible {
+        outline: 2px solid var(--gray);
+        outline-offset: 2px;
+      }
+      // The local layer travels with the last column and covers the fixed
+      // edge shadow once the reader reaches the end (or the whole line fits).
+      @media screen and (forced-colors: none) {
+        background-image:
+          linear-gradient(var(--panel), var(--panel)),
+          linear-gradient(to right, transparent, color-mix(in srgb, var(--gray) 32%, transparent));
+        background-position: right center;
+        background-size: 1rem 100%;
+        background-repeat: no-repeat;
+        background-attachment: local, scroll;
+      }
     }
     &:has(> code.mermaid) {
       // Both diagram controls sit above the drawing, including its topmost labels.
@@ -1878,86 +2017,6 @@ pre code[data-theme] span[data-token-type="comment"] {
     > code.mermaid > svg {
       margin-inline: auto;
     }
-    > .mermaid-viewer {
-      box-sizing: border-box;
-      inline-size: min(calc(100% - 1rem), max(48rem, 80vw));
-      block-size: min(calc(100dvh - 1rem), max(26rem, 80dvh));
-      max-inline-size: none;
-      max-block-size: none;
-      margin: auto;
-      padding: 0;
-      overflow: hidden;
-      border: 1px solid var(--lightgray);
-      border-radius: 5px;
-      color: var(--dark);
-      background: var(--light);
-
-      &[open] {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto minmax(0, 1fr) auto;
-      }
-      &::backdrop {
-        background: rgb(0 0 0 / 50%);
-        backdrop-filter: blur(4px);
-      }
-      .mermaid-dialog-close,
-      .mermaid-controls {
-        justify-self: end;
-      }
-      .mermaid-viewport {
-        display: grid;
-        grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-        place-items: center;
-        margin-inline: 0.25rem;
-        overflow: hidden;
-        cursor: grab;
-        touch-action: pinch-zoom;
-        user-select: none;
-
-        &:active {
-          cursor: grabbing;
-        }
-        > svg {
-          display: block;
-          width: min(100%, var(--diagram-width));
-          height: auto;
-          max-height: 100%;
-          transform: var(--diagram-transform);
-        }
-      }
-      .mermaid-controls {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-        gap: 0.25rem;
-        margin: 0.5rem;
-
-        button {
-          min-inline-size: 44px;
-          min-block-size: 44px;
-          padding: 0.375rem 0.625rem;
-          border: 1px solid var(--lightgray);
-          border-radius: 4px;
-          color: var(--dark);
-          background: var(--light);
-          font: 500 var(--caption-size)/1.4 var(--bodyFont);
-          cursor: pointer;
-
-          &:is(:hover, :focus-visible) {
-            background: var(--highlight);
-          }
-          &[aria-disabled="true"] {
-            color: var(--gray);
-            cursor: default;
-          }
-        }
-      }
-      button:focus-visible {
-        outline: 2px solid var(--tertiary);
-        outline-offset: 1px;
-      }
-    }
     > .clipboard-button,
     > .expand-button {
       top: calc(0.25rem + 1px);
@@ -1970,7 +2029,7 @@ pre code[data-theme] span[data-token-type="comment"] {
       place-content: center;
       padding: 0;
       border: 0;
-      border-radius: 4px;
+      border-radius: $control-radius;
       color: var(--gray);
       background: var(--copy-background, var(--light));
 
@@ -2572,13 +2631,14 @@ pre code[data-theme] span[data-token-type="comment"] {
   font-family: inherit;
 }
 
-// The homepage supplies table styles inline in its Markdown.
+// Home certification table
 .markdown-rendered .certs-table-quartz {
   isolation: isolate;
   min-inline-size: 100%;
   border-block-start: 1px solid var(--lightgray);
   font-family: var(--bodyFont);
   font-size: var(--caption-size);
+  color: var(--darkgray);
 
   :is(th, td) {
     min-width: 0;
@@ -2646,6 +2706,12 @@ pre code[data-theme] span[data-token-type="comment"] {
     unicode-bidi: isolate;
     font-weight: 500;
     white-space: nowrap;
+    color: var(--secondary);
+    text-decoration: underline;
+
+    &:is(:hover, :focus-visible) {
+      color: var(--tertiary);
+    }
   }
 }
 
@@ -2710,7 +2776,106 @@ pre code[data-theme] span[data-token-type="comment"] {
   }
 }
 
-@media all and ($mobile) {
+// Quartz's built-in drawer rules stop at 800px. Supply the same frame and
+// disclosure states on short touch screens past that breakpoint.
+@media screen and #{$landscape-phone} {
+  .page[data-frame="default"] > #quartz-body {
+    grid-template-areas: #{map.get($mobileGrid, templateAreas)};
+    gap: #{map.get($mobileGrid, rowGap)};
+
+    > .sidebar.left {
+      align-items: center;
+      flex-direction: row;
+      height: auto;
+      background: var(--light);
+
+      > .mobile-only {
+        display: contents;
+      }
+    }
+  }
+  .explorer {
+    order: -1;
+    flex-shrink: 0;
+    overflow: hidden;
+    align-self: flex-start;
+
+    button.desktop-explorer,
+    .explorer-content {
+      display: none;
+    }
+    button.mobile-explorer:not(.hide-until-loaded) {
+      display: flex;
+      padding: 5px;
+      z-index: 101;
+
+      .lucide-menu {
+        stroke: var(--darkgray);
+      }
+    }
+    .explorer-content {
+      box-sizing: border-box;
+      z-index: 100;
+      top: 0;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--light);
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          transform 200ms ease,
+          visibility 200ms ease;
+      }
+    }
+    &.collapsed > .explorer-content {
+      transform: translateX(-100vw);
+      visibility: hidden;
+    }
+  }
+}
+
+body[data-slug="404"] .page[data-frame="minimal"] > #quartz-body {
+  box-sizing: border-box;
+  min-block-size: 100dvh;
+  grid-template-columns: minmax(0, var(--reading-width));
+  justify-content: center;
+  padding-inline: max(var(--page-gutter), env(safe-area-inset-left))
+    max(var(--page-gutter), env(safe-area-inset-right));
+
+  .not-found {
+    padding-block: var(--page-top);
+    font: 400 var(--reading-size) / var(--reading-leading) var(--bodyFont);
+
+    h1 {
+      margin: 0;
+      font: 450 clamp(2rem, 5vw, 2.75rem) / 1.15 var(--titleFont);
+      letter-spacing: -0.025em;
+    }
+    h1 span {
+      display: block;
+      margin-block-end: 0.5rem;
+      color: var(--gray);
+      font: 500 var(--navigation-size) / 1.4 var(--bodyFont);
+      letter-spacing: normal;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 1.5rem;
+      padding-block-start: 0.5rem;
+      border-block-start: 1px solid var(--lightgray);
+    }
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 44px;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+}
+
+@media screen and ($mobile), screen and #{$landscape-phone} {
   // Let the footer use spare screen height on short pages and follow long articles in flow.
   .page[data-frame="default"] > #quartz-body {
     min-block-size: 100dvh;
@@ -2756,7 +2921,7 @@ pre code[data-theme] span[data-token-type="comment"] {
 
       .mobile-explorer {
         position: relative;
-        border-radius: 4px;
+        border-radius: $control-radius;
         background: var(--panel);
 
         &::after {
@@ -2798,7 +2963,7 @@ pre code[data-theme] span[data-token-type="comment"] {
       > .recent-notes {
         flex: none;
         min-block-size: 0;
-        max-block-size: 55%;
+        max-block-size: min(55%, 32dvh);
         inline-size: 100%;
         max-inline-size: var(--reading-width);
         margin: 0.75rem auto 0;

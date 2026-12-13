@@ -8,7 +8,7 @@ draft: false
 
 ## Introduction
 
-We were going to hire external consultants to do a phishing campaign for us since the Board Members requested it. However, due to the short time frame the external consultants wouldn't be able to deliver therefore I decided to take on the responsibility to create a phishing campaign within 48 hours. I decided to apply all the knowledge I gained from the [OSCP certification](/posts/OSCP-Review) as it taught me a-lot about creating phishing campaign.
+We were going to hire external consultants to do a phishing campaign for us since the Board Members requested it. However, due to the short time frame the external consultants wouldn't be able to deliver therefore I decided to take on the responsibility to create a phishing campaign within 48 hours. I decided to apply all the knowledge I gained from the [[0000 OSCP Review.md|OSCP certification]] as it taught me a-lot about creating phishing campaign.
 
 ## Phishing Email
 

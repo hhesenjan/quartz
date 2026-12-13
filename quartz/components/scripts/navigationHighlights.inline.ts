@@ -1,5 +1,5 @@
 import { mobileLayoutQuery } from "../mediaQueries"
-import { prepareMermaidViewer } from "./mermaidViewer"
+import { prepareImageViewer, prepareMermaidViewer, watchDiagramPreviews } from "./mermaidViewer"
 
 function revealInList(list: HTMLElement, row: HTMLElement, minimumVisible = row.offsetHeight) {
   if (!list.clientHeight || list.scrollHeight <= list.clientHeight) return
@@ -196,7 +196,7 @@ function watchExplorer(list: HTMLElement, signal: AbortSignal) {
   if (sessionStorage.getItem("explorerScrollTop") === null) {
     sessionStorage.setItem("explorerScrollTop", "0")
   }
-  const mobile = window.matchMedia("(max-width: 800px)")
+  const mobile = window.matchMedia(mobileLayoutQuery)
   watchExplorerDrawer(explorer, list, mobile, signal)
   mobile.addEventListener(
     "change",
@@ -359,6 +359,7 @@ function prepareSearch(container: HTMLElement, id: string, signal: AbortSignal) 
   const input = space?.querySelector<HTMLInputElement>(".search-bar")
   if (!input) return
   watchSearchChoices(container, input, id, signal)
+  watchDiagramPreviews(container, signal)
   const close = document.createElement("button")
   close.type = "button"
   close.className = "search-close"
@@ -475,6 +476,7 @@ function refreshHighlights() {
   navigationHighlights?.abort()
   navigationHighlights = new AbortController()
   const { signal } = navigationHighlights
+  prepareImageViewer(signal)
   watchCalloutSearchMatches(signal)
   for (const expand of document.querySelectorAll<HTMLButtonElement>(
     "article pre > .expand-button",

@@ -1,3 +1,69 @@
+// Reuse the module loaded by Quartz's Obsidian Flavored Markdown plugin.
+const mermaidURL = "https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.4.0/mermaid.esm.min.mjs"
+let previewID = 0
+
+export function watchDiagramPreviews(container: HTMLElement, signal: AbortSignal) {
+  const pending = new WeakMap<HTMLElement, string>()
+
+  async function render(code: HTMLElement, theme: string) {
+    const current = () => !signal.aborted && container.contains(code) && pending.get(code) === theme
+    const id = `preview-diagram-${++previewID}`
+    try {
+      // Search highlights may split the text. Use the original fenced source.
+      const source: unknown = JSON.parse(code.dataset.clipboard ?? "null")
+      if (typeof source !== "string") return
+      const [{ default: mermaid }] = await Promise.all([
+        import(mermaidURL),
+        document.fonts.load('16px "TX-02"'),
+      ])
+      if (!current()) return
+      // Per-diagram options leave the article renderer's configuration intact.
+      const styles = getComputedStyle(document.documentElement)
+      const token = (name: string) => styles.getPropertyValue(name).trim()
+      const config = {
+        theme: theme === "dark" ? "dark" : "base",
+        // SVG labels keep their measured width when moved into Search's prose.
+        flowchart: { htmlLabels: false },
+        fontFamily: token("--codeFont"),
+        themeVariables: {
+          fontFamily: token("--codeFont"),
+          primaryColor: token("--light"),
+          primaryTextColor: token("--darkgray"),
+          primaryBorderColor: token("--tertiary"),
+          lineColor: token("--darkgray"),
+          clusterBkg: token("--light"),
+          edgeLabelBackground: token("--highlight"),
+        },
+      }
+      const { svg } = await mermaid.render(
+        id,
+        `---\nconfig: ${JSON.stringify(config)}\n---\n${source}`,
+      )
+      if (current()) code.innerHTML = svg
+    } catch {
+      // Leave the readable source in place if the CDN or diagram fails.
+      document.getElementById("d" + id)?.remove()
+    }
+  }
+
+  function update() {
+    if (!container.classList.contains("active")) return
+    const theme = document.documentElement.getAttribute("saved-theme") ?? "light"
+    for (const code of container.querySelectorAll<HTMLElement>(".preview-container code.mermaid")) {
+      if (!code.clientWidth || pending.get(code) === theme) continue
+      pending.set(code, theme)
+      void render(code, theme)
+    }
+  }
+
+  const observer = new MutationObserver(update)
+  observer.observe(container, { childList: true, subtree: true })
+  observer.observe(document.documentElement, { attributeFilter: ["saved-theme"] })
+  window.addEventListener("resize", update, { signal })
+  signal.addEventListener("abort", () => observer.disconnect())
+  update()
+}
+
 export function prepareMermaidViewer(expand: HTMLButtonElement, signal: AbortSignal) {
   const code = expand.parentElement?.querySelector<HTMLElement>(":scope > code.mermaid")
   if (!code) return
@@ -29,16 +95,54 @@ export function prepareMermaidViewer(expand: HTMLButtonElement, signal: AbortSig
     (event) => {
       event.stopImmediatePropagation()
       const svg = code.querySelector<SVGSVGElement>(":scope > svg:not([aria-hidden='true'])")
-      if (svg) openDiagram(expand, svg, signal)
+      if (svg) openViewer(expand, svg, signal)
     },
     { capture: true, signal },
   )
 }
 
-function openDiagram(expand: HTMLButtonElement, svg: SVGSVGElement, pageSignal: AbortSignal) {
+export function prepareImageViewer(signal: AbortSignal) {
+  const images = Array.from(
+    document.querySelectorAll<HTMLImageElement>("main article .markdown-rendered img"),
+  ).filter((img) => !img.closest("a, button, dialog, summary, pre"))
+  let heading = document.querySelector("main h1")?.textContent?.trim()
+  const headings = Array.from(document.querySelectorAll("main article :is(h1,h2,h3,h4,h5,h6)"))
+  images.forEach((image, index) => {
+    while (
+      headings.length &&
+      headings[0].compareDocumentPosition(image) & Node.DOCUMENT_POSITION_FOLLOWING
+    ) {
+      heading = headings.shift()?.textContent?.trim()
+    }
+    const context = image.alt || heading
+    const label = `Expand image ${index + 1} of ${images.length}`
+    image.setAttribute("role", "button")
+    image.setAttribute("aria-label", context ? `${label}, ${context}` : label)
+    image.setAttribute("aria-haspopup", "dialog")
+    image.tabIndex = 0
+    const open = () => openViewer(image, image, signal)
+    image.addEventListener("click", open, { signal })
+    image.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.repeat || (event.key !== "Enter" && event.key !== " ")) return
+        event.preventDefault()
+        open()
+      },
+      { signal },
+    )
+  })
+}
+
+function openViewer(
+  expand: HTMLElement,
+  media: SVGSVGElement | HTMLImageElement,
+  pageSignal: AbortSignal,
+) {
+  const kind = media instanceof HTMLImageElement ? "image" : "diagram"
   const dialog = document.createElement("dialog")
   dialog.className = "mermaid-viewer"
-  dialog.setAttribute("aria-label", "Expanded diagram")
+  dialog.setAttribute("aria-label", `Expanded ${kind}`)
 
   const session = new AbortController()
   const { signal } = session
@@ -51,43 +155,59 @@ function openDiagram(expand: HTMLButtonElement, svg: SVGSVGElement, pageSignal: 
     return control
   }
 
-  const close = button("Close", "Close diagram", dismiss)
+  const close = button("Close", `Close ${kind}`, dismiss)
   close.className = "mermaid-dialog-close"
   const surface = document.createElement("div")
   surface.className = "mermaid-viewport"
   const controls = document.createElement("div")
   controls.className = "mermaid-controls"
   controls.setAttribute("role", "group")
-  controls.setAttribute("aria-label", "Diagram zoom")
+  controls.setAttribute("aria-label", `Zoom ${kind}`)
   const zoomOut = button("−", "Zoom out", () => zoom(1 / 1.25))
   const zoomIn = button("+", "Zoom in", () => zoom(1.25))
   controls.append(zoomOut, button("Reset", "Reset zoom and position", reset), zoomIn)
   dialog.append(close, surface, controls)
 
-  // Move the original so its title, description, markers and links keep unique SVG IDs.
-  // An empty SVG with the same intrinsic sizing holds the reader's place in the article.
-  const placeholder = svg.cloneNode(false) as SVGSVGElement
-  placeholder.removeAttribute("id")
-  placeholder.removeAttribute("aria-labelledby")
-  placeholder.removeAttribute("aria-describedby")
-  placeholder.setAttribute("aria-hidden", "true")
-  svg.replaceWith(placeholder)
-  surface.append(svg)
-  expand.parentElement!.append(dialog)
+  if (media instanceof HTMLImageElement) {
+    const image = new Image()
+    image.src = media.currentSrc || media.src
+    image.alt = media.alt
+    image.draggable = false
+    surface.append(image)
+    media.closest(".markdown-rendered")!.append(dialog)
+  } else {
+    const svg = media
+    // Move the original so its title, description, markers and links keep unique SVG IDs.
+    // An empty SVG with the same intrinsic sizing holds the reader's place in the article.
+    const placeholder = svg.cloneNode(false) as SVGSVGElement
+    placeholder.removeAttribute("id")
+    placeholder.removeAttribute("aria-labelledby")
+    placeholder.removeAttribute("aria-describedby")
+    placeholder.setAttribute("aria-hidden", "true")
+    svg.replaceWith(placeholder)
+    surface.append(svg)
+    expand.parentElement!.append(dialog)
 
-  // The inline placeholder tracks the article's diagram size even while the viewer is open.
-  const matchInlineWidth = () => {
-    surface.style.setProperty("--diagram-width", `${placeholder.getBoundingClientRect().width}px`)
+    // The inline placeholder tracks the article's diagram size even while the viewer is open.
+    const matchInlineWidth = () => {
+      surface.style.setProperty("--diagram-width", `${placeholder.getBoundingClientRect().width}px`)
+    }
+    matchInlineWidth()
+    const sizeObserver = new ResizeObserver(matchInlineWidth)
+    sizeObserver.observe(placeholder)
+    signal.addEventListener(
+      "abort",
+      () => {
+        sizeObserver.disconnect()
+        placeholder.replaceWith(svg)
+      },
+      { once: true },
+    )
   }
-  matchInlineWidth()
-  const sizeObserver = new ResizeObserver(matchInlineWidth)
-  sizeObserver.observe(placeholder)
-  signal.addEventListener("abort", () => sizeObserver.disconnect(), { once: true })
 
   function dismiss() {
     if (signal.aborted) return
     session.abort()
-    placeholder.replaceWith(svg)
     dialog.close()
     dialog.remove()
     if (expand.isConnected) expand.focus({ preventScroll: true })

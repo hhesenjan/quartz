@@ -7,6 +7,7 @@ import { byDateAndAlphabetical, getDate } from "@quartz-community/utils"
 import type { QuartzEmitterPluginInstance } from "./quartz/plugins/types"
 import type { ProcessedContent } from "./quartz/plugins/vfile"
 import { calloutDisclosures } from "./quartz/plugins/transformers/calloutDisclosures"
+import { imageDimensions } from "./quartz/plugins/transformers/imageDimensions"
 import { loadQuartzConfig, loadQuartzLayout } from "./quartz/plugins/loader/config-loader"
 import type { ExplorerOptions } from "./.quartz/plugins"
 import graphScript from "./quartz/components/scripts/graph.inline"
@@ -70,7 +71,7 @@ const siteGraph: QuartzComponentConstructor<GraphOptions> = (options: GraphOptio
 // loadQuartzConfig builds its page dispatcher with the layout as it loads.
 componentRegistry.register("@quartz-community/graph", siteGraph, "site")
 const config = await loadQuartzConfig()
-config.plugins.transformers.push(calloutDisclosures, {
+config.plugins.transformers.push(calloutDisclosures, imageDimensions, {
   name: "PlainTextCodeBlocks",
   markdownPlugins: () => [
     () => (tree: MarkdownRoot) => {
