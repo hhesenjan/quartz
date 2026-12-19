@@ -1,20 +1,20 @@
 ---
 title: "Artifical Intelligence in Cybersecurity"
-created: 2026-12-18
-modified: 2026-12-18
+created: 2026-12-19
+modified: 2026-12-19
 tags: ["Artifical-Intelligence"]
-draft: true
+draft: false
 ---
 
 ## Introduction
 
-I belive that 2026, has been the best year for Artifical Intelligence (AI). I remember everyone talking about Anthropic's upcomming cybersecurity model Mythos, which was capable of exploiting vulnerabilities. This was talked about everywhere, literally everywhere.
+I belive that 2026 has been the best year for Artifical Intelligence (AI). I remember everyone talking about Anthropic's new upcomming cybersecurity model Mythos, which was capable of discoverying and exploiting vulnerabilities. This was talked about everywhere, literally everywhere.
 
-Fast forwarding to today, the open source models are at the same level as Mythos, and the world did not end. I see there is a-lot of scarcity and missing out marketing happening in the cybersecurity space. And I decided to create this post to share the way I personally use artifical intelligence.
+Fast forwarding to today the open source models are at the same level as Mythos, and ofcourse the world did not end. I See there is a-lot of scarcity and missing out marketing happening in the cybersecurity space. And I decided to create this post to share the way I use artifical intelligence. 
 
-## Security Incident 
+## Security Incident
 
-When a security incident occurs on a endpoint/server instead of crafting the query yourself using KQL or XQL. You can instead escalate the work over to your AI agents to retrieve and summarize the log data.
+When a security incident occurs on a endpoint or server instead of crafting the query yourself using KQL or XQL. You can instead escalate the work over to your AI agents to retrieve and summarize the log data.
 
 ```mermaid
 flowchart LR
@@ -30,14 +30,16 @@ flowchart LR
 
 As an example for a person to go through 3 different tables like process events, network events, and file events it will take anywhere from 15 to 20 minutes. With AI agents the data can be retrieved, analyzed, and summarized within 2-5 minutes. 
 
-Another benefits with AI agents is that we can build a custom workflow where each agent has a specific purpose. Here is an example: 
+Another benefit with AI agents is that we can build a custom workflow where each AI agent has a specific task. This can help with reducing the hallucination and improve the output. 
 
 ```mermaid
 flowchart LR
     1["Retrival Agent"] --> 2["Investigator Agent"] --> 3["Validator Agent"] --> 4["Summary Agent"]
 ```
 
-All these different AI agents have different purposes. Instead of validating the data ourselves we can have an agent which validates it for us. And we can also output the security incident summary in a specific way of our preference. This can help us with being more effective at responding to security incident. **Please note that you shouldn't blindly trust the AI models if there are things which seems weird, I recommend checking it out yourself.**
+All these different AI agents have their own purposes. The *"Retrival Agent"* will retrieve all the data, and the *"Investigator Agent"* will connect the dots together. The *"Validator Agent"* will ensure all the data is correct and the *"Summary Agent"* will output the data in a specific way of our preference. 
+
+This workflow helps with reducing hallucination since each AI agent is assigned a specific task. *Please do not blindly trust the AI models if there are things which seems abnormal check it out yourself*.
 
 ## Researching
 
@@ -46,7 +48,7 @@ flowchart LR
     1["Prompt"] --> 2["Read Output"] --> 3["Cited Sources"] --> 1
 ```
 
-I found artifical intelligence useful for researching ways to protecting our systems, hardening our systems, and reducing our attack surface. It gave me the capability to research a specific security concept and understand the risks it comes with for our environment. As an example a specific hardening technique will work for *Company A* while it will negatively afffect productivity of *Company B*. 
+I found artifical intelligence useful while researching for ways to protect our systems, harden our systems, and reducing our attack surface. It allowed me to deep dive into a specific security concept and understand the risks it comes with for our environment. As an example a specific hardening technique will work for *Company A* while it negatively affects *Company B*.
 
 This is the main advantage we cybersecurity professionals have since we can balance security and productivity. While a AI agents will mainly focus on securing the systems. 
 
@@ -57,12 +59,12 @@ flowchart LR
     1["Basics"] --> 2["Research"] --> 3["Proof of Concept (PoC)"]
 ```
 
-I understand we live in Artifical Intelligence Era (AI Era) where the information can be found within seconds to a minute. However, I believe learning the basics is more crucial than ever. As an example KQL allows us to query data from log analytics workspace, instead of waiting for artifical intelligence to finish with processing our request we can quickly search it up ourselves.
+In Artifical Intelligence Era (AI Eta), we can find the information within seconds to minutes. However, I believe its more important than ever to learn the basics of your technology stack. As an example there is a performance issue with a server and instead of prompting AI, we should be able to quickly craft a query and search it up ourselves.
 
-I belive learning the basics is more important than ever since we can always dive deep into a concept which we have basic understanding of. We can't dive into something we don't know the basics of.
+We can always deep dive into things we know the basics of but we cannot deep dive into things we don't know anything about.
 
 ## Conclusion
 
-I don't think cybersecurity will ever be replaced by artifical intelligence since the cyber threats are growing every day. And many of the compromise that happens is because of a server with weak credentials, unpatched vulnerabilities, misconfigurations, or human mistake. 
+There are things where Artifical Intelligence (AI) exceeds at such as going through massive amount of log data and summarizing it. However, one thing it struggles with is balancing security with productivityand that is where cybersecurity professionals are needed. 
 
-At the end of the day, I think it's important to understand that AI agents are also capable of making the mistakes which we humans make since its trained upon our data.
+We can secure everything but that will lead to **Shadow IT** which introduces new surface which we don't have any control over. So its more important than ever to balance security with productivity.
