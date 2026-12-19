@@ -1,5 +1,5 @@
 ---
-title: "Artifical Intelligence in Cybersecurity"
+title: "Using Artifical Intelligence in Cybersecurity"
 created: 2026-12-19
 modified: 2026-12-19
 tags: ["Artifical-Intelligence"]
