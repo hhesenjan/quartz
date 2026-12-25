@@ -2,8 +2,8 @@
 title: "What is Linux eBPF?"
 created: 2026-12-24
 modified: 2026-04-24
-tags: ["Rust", "ebpf"]
-draft: true
+tags: ["Rust", "eBPF"]
+draft: false
 ---
 
 ## What is eBPF? 
