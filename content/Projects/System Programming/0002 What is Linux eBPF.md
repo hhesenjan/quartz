@@ -8,6 +8,8 @@ draft: false
 
 ## What is eBPF? 
 
+<image style="display:flex; width: 80%; margin: auto;align-items: center;justify-content: center;" src="0002 What is Linux eBPF.svg"/>
+
 Linux eBPF is a technology that allows a program to run at the kernel mode without modifying any kernel code or loading kernel modules. This is a revolutionary technology since it allows us to build programs to manage and monitor Network Events, Device Events, Syscall Events, Application Events, and etc...
 
 The Linux eBPF is also used to build programs such as *Endpoint Detection & Response (EDR) Systems*. It can also be used to build applications which redirects traffic, blocks traffic, and analyze applications performance.
