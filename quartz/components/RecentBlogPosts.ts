@@ -7,13 +7,13 @@ export function releasedBlogPosts(files: QuartzPluginData[]) {
   const now = Date.now()
   return files.flatMap((page) => {
     if (
-      !page.slug?.startsWith("blog/") ||
+      !(page.slug?.startsWith("blog/") || page.slug?.startsWith("projects/")) ||
       !page.relativePath?.endsWith(".md") ||
       isFolderPath(page.slug) ||
       page.unlisted
     )
       return []
-
+      
     // Only an authored publication date denotes a release. Quartz synthesizes the missing one.
     const defaultDateType: "published" | "created" = page.frontmatter?.published
       ? "published"
