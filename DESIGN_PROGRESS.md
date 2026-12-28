@@ -1,5 +1,180 @@
 # Quartz V5 design review
 
+## Cycle 81 · Line number backgrounds
+
+**28 December 2026.** [30 paired screenshots](design-evidence/cycle-81/README.md) · [Light](design-evidence/cycle-81/390-light-start.webp) · [Dark](design-evidence/cycle-81/390-dark-start.webp) · [Design decision](DESIGN_DECISIONS.md#cycle-81--line-number-backgrounds)
+
+[custom.scss](quartz/styles/custom.scss) uses the code line’s background for the sticky number column and its leading border. Removing the separate tint also removes the special fill override for highlighted rows. The digits, divider, fades, copy controls and line markers retain their existing styles. The [design system](DESIGN_SYSTEM.md) records the new treatment.
+
+### Independent assessments
+
+Before editing, Chrome captured both the last formally accepted build and the working copy. The pairs compare the working copy with the candidate at 390 × 844, 900 × 900 and 1440 × 900 in light and pure-black dark modes. Both sides use the same articles, local fonts, scroll offsets and hover targets.
+
+All three reviewers inspected the paired screenshots and running previews, including Home, Blog, Azure, Entra ID, Rust search, Explorer, navigation, code, graphs and transitions.
+
+| Reviewer | Decision | Findings |
+| --- | --- | --- |
+| Visual Design | **APPROVE** | The continuous fill removes the strip behind the digits. The divider and marker retain hierarchy on hover and while scrolling. Surrounding prose and spacing stayed consistent. |
+| Responsive and Accessibility | **APPROVE** | Digit contrast measured 5.72∶1 in light mode and 8.00∶1 in dark mode. At 200% text the digits scaled to 29px with 44px leading. Reflow, keyboard focus, forced colors and reduced motion passed. An initial tablet keypress miss did not recur in an isolated retest. |
+| CSS and Quartz V5 | **APPROVE** | Sharing `--line-fill` simplifies the existing non-Mermaid screen rule. Specificity, the divider, fades, highlight marker, TX-02 Regular at 14.5px and graph colors remain intact. No new dependency or overflow. |
+
+No implementation defect required a correction. The accessibility review flagged the previous description of the tint. The design guide now specifies a shared background.
+
+### Validation
+
+- Both builds emitted 818 files. All 169 generated HTML files matched after normalizing the stylesheet hash. A layout comparison with scripts and media blocked checked 464 preformatted blocks across 61 pages at each width, including 18 Mermaid sources. Block dimensions, scroll ranges, text positions and TX-02 metrics matched.
+- In both themes, sampled pixels behind the numbers matched the code area on ordinary and highlighted rows at all three widths and during desktop hover. The [scrolled number column](design-evidence/cycle-81/390-dark-middle.webp) stayed fixed, with the [author’s marker](design-evidence/cycle-81/390-light-highlight-scroll.webp) visible.
+- Interactive checks covered 33 code blocks and three diagrams per width and theme. Keyboard scrolling, fades, print, forced colors, resizing and the Home table passed. A clipboard stub received the same 455 characters at all three widths.
+- Prettier passed on the stylesheet and evidence index. The suite passed 170 of 171 tests. The [Recent Posts assertion](quartz/components/RecentBlogPosts.test.ts) still expects Blog-only releases. The `npm run check` log matches cycle 80’s two TypeScript dependency errors in `micromorph` and `remark-parse/lib`.
+
+### Design Director and disposition
+
+**APPROVE the styling. Formal acceptance remains pending.** The director verified that the number column blends into each row and stays readable while scrolling. The divider, marker, hover and TX-02 metrics remain intact. All three approvals stand. No further stylesheet correction was requested. The unchanged Recent Posts and TypeScript failures keep the mandatory checks open.
+
+## Cycle 80 · Reader Mode, search and Explorer
+
+**28 December 2026.** [Screenshot comparisons](design-evidence/cycle-80/README.md) · [Reader Mode](design-evidence/cycle-80/1440-dark-reader-open.webp) · [Search](design-evidence/cycle-80/1440-light-search.webp) · [Explorer](design-evidence/cycle-80/390-light-explorer.webp) · [Design decisions](DESIGN_DECISIONS.md#cycle-80--reader-mode-search-and-explorer)
+
+[custom.scss](quartz/styles/custom.scss) restores the article’s existing Table of Contents when Reader Mode hides the desktop rail. It marks the pressed book button, gives search results a distinct surface, highlights matched text and makes the current Explorer branch easier to follow. [navigationHighlights.inline.ts](quartz/components/scripts/navigationHighlights.inline.ts) adds destination labels, contextual keyboard hints, text-only excerpt decoding and a guard against accidental selection during keyboard scrolling. The [design system](DESIGN_SYSTEM.md) records the sizing and interaction rules.
+
+### Independent assessments
+
+Before editing, Chrome captured the last formally accepted build and the pre-edit working copy. Reviewers used paired screenshots and running previews at 390 × 844, 900 × 900 and 1440 × 900 in both light and pure-black dark modes. Coverage included Home, Blog, the nested Linux eBPF article, Azure, Reader Mode, search, Explorer, code, graph dialogs, navigation and transitions.
+
+| Reviewer | Initial | Marker revision | Final | Findings |
+| --- | --- | --- | --- | --- |
+| Visual Design | **REVISE** | **APPROVE** | **APPROVE** | The folder marker touched the chevron on tablet and desktop. The correction separates them. The reviewer also spotted a pre-existing escaped quote in the new search data and verified the correction in both phone pairs. The three typefaces, spacing and theme colors retain their roles. |
+| Responsive and Accessibility | **APPROVE** | **REVISE** | **APPROVE** | Extended testing at 200% text found a material keyboard regression. The final script passed eight selection and Enter checks across themes, both indexes and both motion settings. Focus, forced colors, reflow to 320px and touch targets passed. Destination labels measured 5.22∶1 light and 6.30∶1 dark against the selection fill. |
+| CSS and Quartz V5 | **APPROVE** | **APPROVE** | **APPROVE** | The existing selector, theme tokens, container queries and navigation cleanup kept the changes local. The final script preserved all eight Rust highlights and reached all eight Windows results in a 480px-high window. TX-02 stayed at 14.5px. No new dependency was needed. |
+
+### Defects and corrections
+
+- The first shortcut strip ran 34px beyond the desktop results panel. With border-box sizing both measure 1056px at 1440px. Short and touch layouts omit the strip.
+- The selected [folder marker touched the chevron](design-evidence/cycle-80/folder-detail.webp). Moving it to the row edge leaves 3px clearance in the sidebar and 13px in the phone drawer. Keyboard focus and expanded states passed for both themes at all three widths.
+- At 1440 × 900 with a 32px default browser font, a stationary pointer caused the fourth Down selection to jump back to the first row. Scrolling now retains the keyboard selection until pointer movement. Both five- and six-result lists reached the last match and opened it with Enter. Hovering a different result and clicking it also worked.
+- The refreshed index exposed literal character references in a [phone excerpt](design-evidence/cycle-80/390-dark-snippet.webp). The fix decodes one layer of escaping in text nodes using the existing Quartz utility. The original title, highlighted spans, slug and destination stay intact.
+
+### Validation
+
+- The production build emitted 818 files. After normalizing script and stylesheet hashes, 168 of 169 HTML pages matched the pre-edit build. The only content change was an independently updated eBPF draft. Its text also changed in the search index. The original index kept the five results identical in the main pairs. Separate [current results](design-evidence/cycle-80/1440-light-current-search.webp) and a second set of phone comparisons cover all six matches.
+- Browser checks passed at 320, 390, 800, 801, 900, 932, 940, 1199, 1200 and 1440px, including a 932 × 425 landscape phone. Reader Mode stayed within 43rem and section jumps cleared the sticky toolbar. Tests covered tag suggestions, no results, folder and certification labels, arrow keys, Enter, Escape, search after navigation and the selected file marker. The final build uses `index-1edcbe21.css` and `postscript-622bd4a7.js`.
+- Prettier passed for the stylesheet, script and evidence index. Git whitespace checks passed. The test suite passed 170 of 171 tests. The [Recent Posts assertion](quartz/components/RecentBlogPosts.test.ts) expects three Blog releases while the component also includes Projects. The two TypeScript errors in `npm run check` for `micromorph` and `remark-parse/lib` match the previous cycle’s diagnostics.
+
+### Design Director and disposition
+
+**APPROVE the styling. Formal acceptance remains pending.** The director confirmed the Reader Mode contents and Explorer marker clearance at all three widths in both themes, and reached all six current Rust results with a 32px browser font. All three final approvals stand. No material regression remains. The director compared the cycle 79 and 80 logs and kept acceptance pending until the mandatory Recent Posts and TypeScript checks pass.
+
+## Cycle 79 · Code block readability
+
+**28 December 2026.** [30 paired screenshots and two earlier trials](design-evidence/cycle-79/README.md) · [Line hover](design-evidence/cycle-79/1440-light-hover.webp) · [Scrolled phone](design-evidence/cycle-79/390-dark-highlight-scroll.webp) · [Design decisions](DESIGN_DECISIONS.md#cycle-79--code-block-readability)
+
+[custom.scss](quartz/styles/custom.scss) adds a subtle line tint for fine pointers with hover, a tinted number column, a stronger divider and a sticky marker for author highlights. Scrolled text fades in the existing 0.5rem gap next to the line numbers. The [design system](DESIGN_SYSTEM.md) documents both edge fades. The change uses the existing Quartz markup and adds no scripts or dependencies.
+
+### Independent assessments
+
+Before editing, Chrome captured the last formally accepted build and the working copy including the existing right-edge code fade and archive changes. Each reviewer inspected the matching pairs and live previews at 390 × 844, 900 × 900 and 1440 × 900 in light and pure-black dark modes, and returned a fresh assessment after the corrections. Checks included Home, Blog, Azure, Entra ID troubleshooting, Explorer, search, navigation, code, graph and transitions.
+
+| Reviewer | First review | Revised review | Findings |
+| --- | --- | --- | --- |
+| Visual Design | **APPROVE** | **APPROVE** | The [79-line example](design-evidence/cycle-79/1440-dark-hover.webp) is easier to follow. The 3px marker and colored numbers distinguish authored lines during hover. TX-02, syntax colors and surrounding typography held. All 27 tabbed lines sampled in Azure and MySQL retained their positions on the revised build. |
+| Responsive and Accessibility | **REVISE** | **APPROVE** | The first hover tint reduced contrast on a highlighted keyword below 4.5∶1. The correction measured 4.61∶1. Doubled text at 320px reflowed without page overflow. Keyboard scrolling, Copy focus, dialog focus return, reduced motion, forced colors and print passed. |
+| CSS and Quartz V5 | **REVISE** | **APPROVE** | The same contrast issue affected highlighted lines across three pages. The new mix passed on all five pages with author highlights. The scoped non-Mermaid rules preserve Quartz’s border, existing scroll behavior, selection and control positions. |
+
+### Defects and corrections
+
+- A transparent strip in the first local preview exposed code underneath the gutter. The solid border keeps that area opaque. The gutter stayed fixed at the start, middle and end of the scroll range.
+- A scan of all pages with code detected 3px changes in scroll width on 20 blocks at 390px and 18 at each larger width. Restoring the original border and overlapping it with the sticky number preserved tab positions. The repeated scan found no differences.
+- The first 7% gray hover mix reduced contrast for a pink keyword on Blog 0053, first block, line 75. The revised stylesheet mixes 5% gray in dark mode and lightens the row in light mode. Hover tests on all 76 author-highlighted lines measured minimum syntax contrast of 4.61∶1 dark and 6.00∶1 light. The measurements cover these lines only.
+
+### Validation
+
+- The production build emitted 818 files. All 169 HTML files matched the pre-edit output after normalizing the stylesheet hash. A layout comparison with external scripts and media blocked checked all 460 preformatted blocks across 61 pages at 390, 900 and 1440px. Block sizes, scroll widths, text positions and TX-02 metrics matched, including 18 Mermaid blocks in their source state.
+- Interactive checks in both themes covered 29 ordinary code blocks and three diagrams at each width. Nine single commands and ten titled examples were included. One parallel ArrowRight check timed out. The foreground rerun passed at all six settings, scrolling 40px each time. The right fade, resize behavior and Home table checks passed. A clipboard stub received all 455 characters at each width.
+- Prettier passed on the stylesheet and screenshot index. Git whitespace checks passed. As before, `npm test` passed 170 of 171 tests. The [Recent Posts test](quartz/components/RecentBlogPosts.test.ts) still expects Blog-only results. `npm run check` reported the same `micromorph` and `remark-parse/lib` type errors.
+
+**Design Director — revised styling approved, formal acceptance pending.** The director checked all three builds at 390, 900 and 1440px in both themes. The review confirmed 4.61∶1 contrast for the corrected dark keyword, matching text positions and scroll ranges, and a visible marker throughout hover and scrolling. All three revised approvals stand. No material regression or additional CSS correction remains. The baseline Recent Posts assertion and two TypeScript errors keep the mandatory gate open.
+
+## Cycle 78 · Reading and browsing
+
+**28 December 2026.** [42 paired screenshots](design-evidence/cycle-78/README.md) · [Archive at 496px](design-evidence/cycle-78/496-light-blog.webp) · [Contents on a phone](design-evidence/cycle-78/390-dark-contents.webp) · [Design decisions](DESIGN_DECISIONS.md#cycle-78--reading-and-browsing)
+
+[custom.scss](quartz/styles/custom.scss) now stacks archive metadata through a 34rem listing width. Wider rows use the first line of a wrapped tag for alignment. Hovering a link highlights the row, and the article title gains an underline on hover or keyboard focus. Article titles and H2s use the existing balanced heading style. The gap between consecutive paragraphs scales from 1.15rem to 1.375rem. The inline Table of Contents has more room, deeper indentation, a current-section marker, inset focus rings and a bottom fade that clears at the end. The [design system](DESIGN_SYSTEM.md) records these changes.
+
+### Independent assessments
+
+All three reviewers independently inspected the paired screenshots and live Chrome previews at 390, 900 and 1440px in light and pure-black dark modes. They checked Home, Blog, the Azure article, Search, Explorer, Contents, code, graph and transitions. Reviewers also inspected the archive at 496px and around the new breakpoint.
+
+| Reviewer | Decision | Findings |
+| --- | --- | --- |
+| Visual Design | **APPROVE** | The balanced [Azure title](design-evidence/cycle-78/390-light-article.webp) keeps “Machine Configuration” together. Shorter phone gaps preserve paragraph separation. Source Serif 4, SN Pro and TX-02 keep their roles. The return to three columns at 593px adds line breaks without clipping. No visual correction requested. |
+| Responsive and Accessibility | **APPROVE** | All 14 Contents links were keyboard reachable. The marker’s contrast measured 5.26∶1 in light mode and 8.51∶1 in dark. Forced colors removed the fade. Simulated zoom at 720 × 450 and 320 × 225, and a doubled default font at four widths, showed no clipped text or horizontal page overflow. Native zoom was not tested. |
+| CSS and Quartz V5 | **APPROVE** | A shared Sass threshold keeps the listing queries aligned. Existing Quartz state drives the marker. Tag previews keep their grid. Graph colors, 14.5px TX-02 with 22px leading, focus restoration and reduced motion held. No new dependencies. |
+
+The first light phone Blog screenshot caught the Explorer drawer in motion. The accessibility reviewer checked the [replacement capture](design-evidence/cycle-78/390-light-blog.webp) after the drawer settled. No stylesheet revision was needed.
+
+### Validation
+
+- Before editing, Chrome captured both the last accepted implementation and the working tree with the existing code fade. The compared pages had identical HTML after normalizing asset references. The same content, themes, sizes and fonts were used for the new captures. Graph checks used the cached D3 and Pixi scripts.
+- The working-tree and candidate builds each emitted 818 files. All 169 HTML paths and contents matched after normalizing the stylesheet hash. A fresh production build after formatting emitted the same CSS as the candidate.
+- At 496px the number of wrapped headlines fell from 53 to 9 of 59. At 592px the 544px listing still stacks metadata. At 593px the 545px listing resumes three columns, with 41 titles wrapping in both builds. [Desktop link hover](design-evidence/cycle-78/1440-dark-hover.webp) and keyboard focus both underline the title. Empty space keeps the page background.
+- At 390px, the [Home paragraph gap](design-evidence/cycle-78/390-light-home.webp) went from 22px to 19.1px. It remained 22px at 900px and 1440px. Fully visible Azure Contents links increased from seven to nine at 390px and from nine to twelve at 900px.
+- A separate layout scan with scripts, images and media blocked checked 168 non-redirect pages at 320, 496, 593 and 1440px. All 672 visits returned HTTP 200. No document overflow, overflowing title or H2 box, or overlapping listing links and dates appeared.
+- The stylesheet and evidence index passed Prettier. Git whitespace checks passed. On both builds `npm test` passed 170 of 171 tests. [RecentBlogPosts.test.ts](quartz/components/RecentBlogPosts.test.ts) expects only Blog entries while [the component](quartz/components/RecentBlogPosts.ts) also includes Projects. Both `npm run check` runs reported the same declaration errors for `micromorph` and `remark-parse/lib`.
+
+**Design Director — styling approved, formal acceptance pending.** The director compared the paired screenshots and live previews at 390, 496, 592, 593, 900 and 1440px. All three assessments stand. The extra wrapping above 34rem matches the previous layout there. No material styling regression or outstanding CSS correction was identified. The existing automated check failures keep the acceptance gate open.
+
+## Cycle 77 · Right-edge code fade
+
+**27 December 2026.** [Twelve paired screenshots](design-evidence/cycle-77/README.md) · [Dark phone](design-evidence/cycle-77/390-dark-scroll.webp) · [Light desktop](design-evidence/cycle-77/1440-light-scroll.webp) · [Decision record](DESIGN_DECISIONS.md#cycle-77--right-edge-code-fade)
+
+The cycle 76 shadow left the glyphs cut off at the panel boundary. [custom.scss](quartz/styles/custom.scss) now fades the final 28px of visible code into its own panel. [The scroll script](quartz/components/scripts/scrollableTables.inline.ts) shares the table measurement and observes both the viewport and code width. The fade narrows with the remaining distance, then clears. Headers, borders, controls, scrollbars and Mermaid diagrams stay outside the mask. [The design system](DESIGN_SYSTEM.md) documents this exception to full-opacity code.
+
+### Independent assessments
+
+The reviewers inspected the paired images and both live Chrome previews independently at 390, 900 and 1440px in light and pure-black dark modes. They covered Home, Blog, the Azure article and surrounding content, Explorer, Search, code, graph and transitions.
+
+| Reviewer | Decision | Findings |
+| --- | --- | --- |
+| Visual Design | **APPROVE** | The stripe across empty rows is gone and the final quote is fully legible. The panel colors, hierarchy, controls and TX-02 metrics hold. Chrome rasterized some phone glyphs differently in both themes, including at the end. No loss of readability. The design system wording was updated. |
+| Responsive and Accessibility | **APPROVE** | Keyboard scrolling exposed all text at full contrast. Focus, zoom, 320px reflow, forced colors and reduced motion passed. Line numbers retained contrast of 5.72∶1 light and 8.00∶1 dark. The small phone antialiasing difference required no correction. |
+| CSS and Quartz V5 | **APPROVE** | The scoped rule preserves specificity, the site fonts and the theme palette. Shared measurements, Quartz navigation cleanup, dynamic insertion, Reader Mode and table accessibility held. The cue needs JavaScript. Native scrolling remains available without it. The requested documentation correction is complete. |
+
+### Validation and disposition
+
+The two production builds emitted 818 files each. All 169 HTML paths and 460 preformatted blocks matched. The paired Azure captures retained the same code widths, fonts and scroll ranges. With 14px left to scroll, the fade measured 14px. At the end the mask was absent.
+
+At each size in both themes, tests checked 29 code blocks including nine single commands, ten titled blocks and one with highlighted lines, plus three Mermaid diagrams. Fitting blocks stayed clear. Scroll tests included 34, 17, 4 and 0px remaining where the range allowed. ArrowRight moved 40px. Forced colors and print had no mask. Resizing switched the first Azure example between fitting and overflowing. A browser clipboard stub received the same 455 characters at all three widths. Home table widths, offsets and masks matched at four scroll positions in both builds.
+
+Prettier passed on the changed SCSS and TypeScript. Git whitespace checks passed. The test suite passed 170 of 171 tests. The existing [Recent Posts test](quartz/components/RecentBlogPosts.test.ts) still expects Blog-only results. The two previously recorded dependency diagnostics for `micromorph` and `remark-parse/lib` remain in `npm run check`.
+
+**Design Director — styling approved, formal acceptance pending.** The director inspected all twelve pairs and both previews at the three widths in both themes. No material regression or stylesheet revision was identified. The unrelated Recent Posts failure keeps the mandatory test gate open.
+
+## Cycle 76 · Code block scroll shadow
+
+**27 December 2026.** [Paired screenshots](design-evidence/cycle-76/README.md) · [Phone scroll positions](design-evidence/cycle-76/390-dark-scroll.webp) · [Desktop article](design-evidence/cycle-76/1440-dark.webp)
+
+The right edge of overflowing code brightened to gray on the dark panel. [custom.scss](quartz/styles/custom.scss) now sets `--code-scroll-shadow` to black in dark mode and keeps the existing gray mix in light mode. The local layer still covers the shadow when all the code fits or the reader reaches the end. The change preserves the 1rem width, sticky numbers, copy controls and Mermaid exclusion.
+
+### Independent assessments
+
+Each reviewer examined both production previews and the twelve paired screenshots independently. They checked Home, Blog, the Azure article, search, Explorer, code, graph and navigation transitions at 390, 900 and 1440px in both themes.
+
+| Reviewer | Decision | Findings |
+| --- | --- | --- |
+| Visual Design | **APPROVE** | The bright stripe is gone. The subtler shadow clears at the last column. TX-02, serif hierarchy, gutters, controls, graph colors and light mode retained their appearance. No visible regression. |
+| Responsive and Accessibility | **APPROVE** | Sampled text contrast was at least 7.16∶1 over the fade. The decorative cue has less contrast with the panel, a discoverability tradeoff. Keyboard panning, focus, 200% text at 320px, forced colors and reduced motion passed. No blocked content. |
+| CSS and Quartz V5 | **APPROVE** | The token follows the existing theme cascade without adding specificity or dependencies. Search previews, print, code weights, scroll ranges and motion preferences held. No material defect. |
+
+### Validation and disposition
+
+Both builds emitted 818 files. The 169 HTML paths matched. One of 459 preformatted blocks changed between builds in the in-progress eBPF article. The Azure comparison used identical content. All nine light-mode code captures matched pixel for pixel. In dark mode the edge sample changed from `#3f3f3f` to `#010101` at the start and middle, then returned to `#101010` at the end. At fractional widths the inner edge of the cover differed from the panel by one RGB level. Switching from dark to light mid-scroll could shift the horizontal position on tablet and desktop in both builds.
+
+Headless Chrome checks covered 28 ordinary blocks and three Mermaid diagrams at each width. The code used TX-02. ArrowRight moved 40px. Print and forced colors omitted the gradient. The graph used cached copies of the site's D3 and Pixi scripts. No reviewer requested a correction or rejected a proposal.
+
+Prettier passed on the stylesheet and Git found no whitespace errors in the changes. `npm test` passed 170 of 171 tests. The [Recent Posts test](quartz/components/RecentBlogPosts.test.ts) also failed on an unmodified copy of commit `4d9dd9a`. Its expected list contains only Blog entries, while [the component](quartz/components/RecentBlogPosts.ts) now includes Projects. The two previously documented dependency errors for `micromorph` and `remark-parse/lib` still stop `npm run check`.
+
+**Design Director — styling approved, formal acceptance pending.** The director independently confirmed the fade, scroll ranges, light mode and TX-02 across all twelve pairs and both previews. No stylesheet revision is needed. The existing Recent Posts test failure keeps the mandatory test gate open.
+
 ## Cycle 75 · Article images and missing pages
 
 **13 December 2026.** [Screenshot index](design-evidence/cycle-75/README.md) · [Decision record](DESIGN_DECISIONS.md#cycle-75--article-images-and-missing-pages)

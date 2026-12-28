@@ -5,6 +5,7 @@ $landscape-phone: "(pointer: coarse) and (orientation: landscape) and (800px < w
 $meta-gap: 0.375rem;
 $control-radius: 4px;
 $rail-inset: 0.5rem;
+$compact-archive: 34rem;
 // Paint past the sticky toolbar's edges so scrolling image outlines stay behind it.
 $toolbar-gutter-fill:
   var(--page-gutter) 0 var(--light),
@@ -287,7 +288,6 @@ body {
     > .article-title {
       font-size: var(--title-size);
       line-height: 1.12;
-      text-wrap: pretty;
     }
   }
 }
@@ -301,22 +301,38 @@ body[data-slug="index"] .page-header {
   display: none;
 }
 
-@media screen and (width < #{map.get($breakpoints, desktop)}) {
+@media screen {
   .page-header .article-contents {
-    display: block;
     margin-block-start: 0.625rem;
     border-block-start: 1px solid var(--lightgray);
     color: var(--gray);
     font: 500 var(--navigation-size)/1.4 var(--bodyFont);
+
+    @media (width < #{map.get($breakpoints, desktop)}) {
+      display: block;
+    }
 
     summary {
       padding-block: 0.65rem 0.125rem;
       cursor: pointer;
     }
     nav {
-      max-block-size: min(44dvh, 20rem);
+      max-block-size: min(48dvh, 26rem);
       overflow-y: auto;
       overscroll-behavior-y: contain;
+
+      // The local layer covers the stationary fade at the end of the list.
+      @media (forced-colors: none) {
+        background-image:
+          linear-gradient(var(--light), var(--light)),
+          linear-gradient(transparent, color-mix(in srgb, var(--gray) 20%, transparent));
+        background-attachment: local, scroll;
+        background-repeat: no-repeat;
+        background-position: bottom;
+        background-size:
+          100% 1.25rem,
+          100% 1rem;
+      }
     }
     ul {
       margin: 0.5rem 0 0;
@@ -325,7 +341,7 @@ body[data-slug="index"] .page-header {
     }
     @for $depth from 1 through 6 {
       li[data-depth="#{$depth}"] {
-        padding-inline-start: min(#{$depth * 0.65rem}, 20%);
+        padding-inline-start: min(#{$depth * 1rem}, 25%);
       }
     }
     a {
@@ -339,6 +355,20 @@ body[data-slug="index"] .page-header {
       &:is(:hover, :focus-visible, [aria-current="location"]) {
         color: var(--selection-ink);
         background: var(--nav-selection);
+      }
+      &[aria-current="location"] {
+        position: relative;
+
+        &::before {
+          content: "";
+          position: absolute;
+          inset-block: 0.5rem;
+          inset-inline-start: 0;
+          border-inline-start: 3px solid var(--tertiary);
+        }
+      }
+      &:focus-visible {
+        outline-offset: -2px;
       }
     }
   }
@@ -785,8 +815,82 @@ footer,
         }
       }
     }
-    .search-layout > .results-container .result-card {
-      padding: 0.8rem 0.95rem;
+    .search-layout > .results-container {
+      container-type: inline-size;
+
+      .result-card {
+        padding: 0.9rem 1rem;
+        overflow-wrap: anywhere;
+
+        &:last-child {
+          border-block-end: 0;
+        }
+        &:has(> .result-kind) {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          column-gap: 0.75rem;
+          align-items: baseline;
+        }
+        > .result-kind {
+          color: var(--gray);
+          font: 500 0.8125rem/1.35 var(--bodyFont);
+        }
+        > :is(.tags, .card-description) {
+          grid-column: 1 / -1;
+        }
+        @container (width < 18rem) {
+          > .result-kind {
+            grid-area: 1 / 1 / 2 / -1;
+            margin-block-end: 0.2rem;
+          }
+          > .card-title {
+            grid-column: 1 / -1;
+          }
+        }
+      }
+    }
+    @media screen and (width > #{$pageWidth}) {
+      .search-layout[data-preview] > .results-container {
+        flex-basis: 34%;
+        background: var(--panel);
+      }
+    }
+    > .search-shortcuts {
+      display: none;
+      box-sizing: border-box;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      padding: 0.625rem 1rem;
+      margin: 0;
+      border: 1px solid var(--lightgray);
+      border-block-start: 0;
+      border-radius: 0 0 5px 5px;
+      box-shadow: none;
+      color: var(--gray);
+      background: var(--light);
+      font: 450 var(--caption-size)/1.5 var(--bodyFont);
+
+      kbd {
+        padding: 0.0625rem 0.25rem;
+        border: 1px solid var(--lightgray);
+        border-radius: 3px;
+        color: var(--dark);
+        background: var(--panel);
+        font-size: 0.8125rem;
+      }
+    }
+    // These commands apply to page results while the input owns the selection.
+    @media screen and (width > #{$pageWidth}) and (min-height: 36rem) and (pointer: fine) {
+      > .search-bar:focus[aria-controls$="-results"][aria-activedescendant] {
+        ~ .search-layout {
+          margin-block-end: 0;
+          border-radius: 5px 5px 0 0;
+        }
+        ~ .search-shortcuts {
+          display: flex;
+        }
+      }
     }
     // Arrow keys move the active option while the search field keeps DOM focus.
     .result-card:focus-visible,
@@ -826,6 +930,11 @@ footer,
 .search-scroll-target:not(.fade-out) {
   color: var(--selection-ink);
   background-color: var(--textHighlight);
+}
+
+.search .search-layout .highlight {
+  border-radius: 2px;
+  box-shadow: inset 0 -1px var(--tertiary);
 }
 
 @media screen and ($mobile), screen and #{$landscape-phone} {
@@ -917,8 +1026,6 @@ footer,
           .result-card {
             min-block-size: 2.75rem;
             padding: 0.7rem 0.85rem;
-            overflow-wrap: anywhere;
-
             > .card-description {
               display: -webkit-box;
               -webkit-box-orient: vertical;
@@ -927,6 +1034,10 @@ footer,
               margin-block-start: 0.3rem;
               font-size: var(--caption-size);
               line-height: 1.45;
+
+              &:empty {
+                display: none;
+              }
             }
           }
         }
@@ -1088,7 +1199,7 @@ footer,
   align-items: start;
   color: var(--darkgray);
   font-size: var(--navigation-size);
-  font-weight: 550;
+  font-weight: 600;
   line-height: var(--tree-line-height);
 
   > .folder-icon {
@@ -1123,6 +1234,10 @@ footer,
   // Each branch guide runs through the center of its parent's chevron.
   margin-inline-start: calc(var(--tree-toggle-size) / 2 - 0.5px);
   padding-inline-start: 0.25rem;
+
+  &:has([aria-current="page"]) {
+    border-inline-start-color: color-mix(in srgb, var(--tertiary) 45%, var(--rule));
+  }
 }
 
 .explorer-content li:not(.overflow-end) + li:not(.overflow-end) {
@@ -1139,6 +1254,27 @@ footer,
   opacity: 1;
   padding: var(--tree-row-padding) 0.5rem;
   padding-inline-start: calc(var(--tree-toggle-size) + var(--tree-label-gap));
+}
+
+.explorer .folder-outer .nav-file-title {
+  padding-inline-start: calc(var(--tree-toggle-size) / 2 + 0.5rem);
+}
+
+.explorer
+  :is(
+    .nav-file-title[aria-current="page"],
+    .folder-container:has(.folder-button[aria-current="page"])
+  ) {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block: 0.5rem;
+    inset-inline-start: 0;
+    border-inline-start: 3px solid var(--tertiary);
+    pointer-events: none;
+  }
 }
 
 @media (forced-colors: active) {
@@ -1432,6 +1568,14 @@ body[data-slug="index"] .graph > .graph-outer {
 .markdown-rendered > p {
   margin-block: var(--paragraph-space);
 
+  // Let the next paragraph set the gap without a larger collapsing end margin.
+  &:where(:has(+ p:not(#signature))) {
+    margin-block-end: 0;
+  }
+  + p {
+    margin-block-start: clamp(1.15rem, 0.95rem + 1vw, 1.375rem);
+  }
+
   // Standalone images get their surrounding space from the paragraph.
   > img:only-child {
     margin-block: 0;
@@ -1501,10 +1645,6 @@ body[data-slug="index"] .graph > .graph-outer {
       }
     }
   }
-}
-
-.markdown-rendered > p + p {
-  margin-block-start: 1.375rem;
 }
 
 .markdown-rendered :is(img, object[type="image/svg+xml"]) {
@@ -1728,7 +1868,6 @@ article .markdown-rendered img[aria-haspopup="dialog"] {
 
 .markdown-rendered h2 {
   font-size: var(--heading-2-size);
-  text-wrap: pretty;
 }
 
 .markdown-rendered h3 {
@@ -1870,6 +2009,8 @@ article .markdown-rendered img[aria-haspopup="dialog"] {
     --tertiary: #fff;
     --highlight: #202020;
     --nav-selection: rgb(255 255 255 / 13%);
+    --code-mark: color-mix(in srgb, var(--panel), var(--tertiary) 13%);
+    --code-hover-mix: var(--gray) 5%;
     --selection-ink: var(--dark);
   }
 }
@@ -1992,16 +2133,15 @@ pre code[data-theme] span[data-token-type="comment"] {
         outline: 2px solid var(--gray);
         outline-offset: 2px;
       }
-      // The local layer travels with the last column and covers the fixed
-      // edge shadow once the reader reaches the end (or the whole line fits).
-      @media screen and (forced-colors: none) {
-        background-image:
-          linear-gradient(var(--panel), var(--panel)),
-          linear-gradient(to right, transparent, color-mix(in srgb, var(--gray) 32%, transparent));
-        background-position: right center;
-        background-size: 1rem 100%;
-        background-repeat: no-repeat;
-        background-attachment: local, scroll;
+    }
+    @media screen and (forced-colors: none) {
+      // Shrink the fade over the last 28px. Keep the header, copy button and
+      // scrollbar outside the mask, and use an opaque backing for text rendering.
+      &[data-scroll-right] > code:not(.mermaid) {
+        $edge: calc(100% - var(--code-hidden-right));
+        $fade: min(28px, var(--code-hidden-right));
+        background-color: var(--panel);
+        mask-image: linear-gradient(to right, black calc($edge - $fade), transparent $edge);
       }
     }
     &:has(> code.mermaid) {
@@ -2113,7 +2253,7 @@ pre code[data-theme] span[data-token-type="comment"] {
         padding-inline: 0 var(--code-inset);
 
         &[data-highlighted-line] {
-          background: var(--nav-selection);
+          background: var(--line-fill, var(--nav-selection));
           border-inline-start-color: var(--tertiary);
         }
         &::before {
@@ -2129,6 +2269,56 @@ pre code[data-theme] span[data-token-type="comment"] {
           color: var(--gray);
           font-family: var(--codeFont);
           font-weight: 400;
+        }
+
+        @media screen and (forced-colors: none) {
+          --line-base: var(--panel);
+          --line-fill: var(--line-base);
+          --gutter-rule: color-mix(in srgb, var(--gray) 34%, var(--panel));
+
+          background: var(--line-fill);
+
+          @media (hover: hover) and (pointer: fine) {
+            &:hover {
+              --line-fill: color-mix(
+                in srgb,
+                var(--code-hover-mix, var(--light) 75%),
+                var(--line-base)
+              );
+
+              &::before {
+                color: var(--dark);
+              }
+            }
+          }
+          &[data-highlighted-line] {
+            --line-base: var(--code-mark, var(--nav-selection));
+
+            &::before {
+              border-inline-start-color: var(--tertiary);
+              color: var(--selection-ink);
+            }
+          }
+
+          &::before {
+            // Paint into the existing gap. Only scrolled text passes under the fade.
+            $gap: 0.5rem;
+            $edge: calc(100% - $gap);
+            $rule: calc($edge - 1px);
+            // Cover Quartz's 3px border without moving the tab stops.
+            margin-inline-start: -3px;
+            margin-inline-end: 0;
+            padding-inline-end: calc(0.375rem + 1px + $gap);
+            border-inline: 0;
+            border-inline-start: 3px solid var(--line-fill);
+            background: linear-gradient(
+              to right,
+              var(--line-fill) $rule,
+              var(--gutter-rule) $rule $edge,
+              var(--line-fill) $edge,
+              transparent
+            );
+          }
         }
       }
       [data-token-type="comment"] {
@@ -2230,7 +2420,7 @@ pre code[data-theme] span[data-token-type="comment"] {
       background: var(--panel);
     }
     @media (hover: hover) {
-      &:hover {
+      &:has(a:hover) {
         background: var(--panel);
       }
     }
@@ -2260,6 +2450,9 @@ pre code[data-theme] span[data-token-type="comment"] {
 
       &:is(:hover, :focus-visible) {
         color: var(--tertiary);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.18em;
       }
     }
   }
@@ -2305,7 +2498,9 @@ pre code[data-theme] span[data-token-type="comment"] {
       line-height: inherit;
     }
     .tag-link {
-      display: inline-block;
+      // An inline-block gives a wrapped tag's last baseline to the row.
+      display: block;
+      inline-size: fit-content;
       max-inline-size: 100%;
       box-sizing: border-box;
       font-weight: 450;
@@ -2325,7 +2520,7 @@ pre code[data-theme] span[data-token-type="comment"] {
   }
 }
 
-@container page-list (max-width: 28rem) {
+@container page-list (max-width: #{$compact-archive}) {
   .page-listing .section-ul {
     --archive-gap: 0.25rem;
   }
@@ -2338,7 +2533,7 @@ pre code[data-theme] span[data-token-type="comment"] {
 }
 
 @media screen and ($mobile) {
-  @container page-list (13rem <= width <= 28rem) {
+  @container page-list (13rem <= width <= #{$compact-archive}) {
     .page-listing .desc h3 {
       font-size: var(--control-text-size);
       line-height: 1.35;
@@ -2350,7 +2545,7 @@ pre code[data-theme] span[data-token-type="comment"] {
   }
 }
 
-@container page-list (max-width: 28rem) {
+@container page-list (max-width: #{$compact-archive}) {
   // Give each title its own line and let date and tags take the next line together.
   .page-listing:not(.popover *) .section {
     display: flex;
@@ -2375,7 +2570,8 @@ pre code[data-theme] span[data-token-type="comment"] {
 @media (prefers-reduced-motion: no-preference) {
   .explorer :is(.nav-file-title, .folder-container),
   .toc .toc-content a,
-  .page-listing .section {
+  .page-listing .section,
+  .page-listing .desc h3 a {
     transition:
       background-color 0.15s ease-out,
       border-color 0.15s ease-out,
@@ -3094,8 +3290,18 @@ body[data-slug="404"] .page[data-frame="minimal"] > #quartz-body {
         width: auto;
       }
       .readermode {
+        color: var(--selection-ink);
         background-color: var(--nav-selection);
+        box-shadow: inset 0 0 0 1px var(--tertiary);
         border-radius: 3px;
+
+        svg {
+          fill: currentColor;
+          stroke: currentColor;
+        }
+        @media (forced-colors: active) {
+          border: 1px solid Highlight;
+        }
       }
     }
     > .center {
@@ -3103,6 +3309,10 @@ body[data-slug="404"] .page[data-frame="minimal"] > #quartz-body {
 
       .page-header {
         margin-block-start: clamp(1.25rem, 4vh, 2.5rem);
+
+        > .article-contents {
+          display: block;
+        }
       }
     }
   }

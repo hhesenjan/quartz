@@ -1,5 +1,44 @@
 # Design decisions
 
+## Cycle 81 · Line number backgrounds
+
+Remove cycle 79’s separate 5% gray tint behind line numbers. The [earlier tint](design-evidence/cycle-81/390-dark-start.webp) formed a visible strip that ended short of the block’s top and bottom padding. Reusing the line fill keeps the column opaque during [horizontal scrolling](design-evidence/cycle-81/390-light-middle.webp) and matches the rest of the row during [hover](design-evidence/cycle-81/1440-dark-hover.webp). Keep the numbers readable and the 1px divider in place.
+
+## Cycle 80 · Reader Mode, search and Explorer
+
+| Decision | Reason |
+| --- | --- |
+| Reuse the article’s [collapsible contents](design-evidence/cycle-80/1440-dark-reader-open.webp) when Reader Mode hides the right rail. | The disclosure already has the heading links, current section and keyboard behavior. The regular desktop still shows a single table of contents in the rail. |
+| Keep the Quartz result IDs and insert a separate destination label after each title. | The plugin uses those IDs for selection, previews and opening a result. A separate label can move above a long title on a narrow screen. The [keyboard hints](design-evidence/cycle-80/1440-light-search.webp) apply only while the search field controls a selected result. |
+| Reject the first shortcut strip sizing. | The plugin gives direct children of the search space full width. Adding padding and borders outside that width extended the strip 34px past the panel. Including those in the width keeps the edges aligned. |
+| Reject the 3px inset for the Explorer marker. | The inset left no gap between the [marker and open chevron](design-evidence/cycle-80/folder-detail.webp). Placing the marker at the row edge preserves a 3px gap on desktop and tablet without moving either focus target. |
+| Keep keyboard selection when a result scrolls under a stationary mouse. | At a 32px default font, the browser dispatched a new mouseover during keyboard scrolling. Quartz moved selection from the fourth result back to the first. Ignore that event until the pointer moves. Leave clicks and real pointer movement available. |
+| Decode [escaped excerpts](design-evidence/cycle-80/390-light-snippet.webp) once in text nodes. | The index and search renderer each escape the snippet. Restoring the original punctuation in text nodes preserves the match spans and keeps code samples as text. |
+
+## Cycle 79 · Code block readability
+
+| Decision | Reason |
+| --- | --- |
+| Use the existing half-rem gap beside the line numbers for the [left fade](design-evidence/cycle-79/390-light-middle.webp). | Code only enters the gap during horizontal scrolling. This keeps the first character sharp at rest without a new measurement or scroll listener. The first trial left a transparent strip at the outer edge. An opaque border now covers the text passing underneath. |
+| Keep Quartz’s 3px line border and let the sticky number overlap it. | Removing the original border moved tab stops by 3px. The overlap preserves the text origin and keeps the [highlight marker](design-evidence/cycle-79/390-dark-highlight-scroll.webp) pinned while scrolling. |
+| Reject a uniform 7% gray hover tint. | The [first dark tint](design-evidence/cycle-79/trial-dark-highlight-hover.webp) reduced contrast for a pink keyword in a separate highlighted example to 4.41∶1. With [5% gray](design-evidence/cycle-79/1440-dark-highlight-hover.webp), the lowest measured dark contrast on hovered author highlights was 4.61∶1. The [light treatment](design-evidence/cycle-79/1440-light-hover.webp) mixes toward the page background to preserve dark syntax against a light surface. |
+
+## Cycle 78 · Reading and browsing
+
+| Decision | Reason |
+| --- | --- |
+| Retire the 28rem switch to three columns. | At [496px](design-evidence/cycle-78/496-light-blog.webp), 53 of 59 titles wrapped and ten occupied at least three lines. Extending the compact layout through 34rem reduced those counts to nine and zero. Three columns still introduce more line breaks above that width. |
+| Keep wrapped tags aligned to the first line. | The previous inline block aligned a multiline tag’s last line with the headline. A content-sized block keeps the [title, tag and date](design-evidence/cycle-78/1440-light-blog.webp) aligned at the top of the row. |
+| Retire hover feedback over empty row space. | The old fill suggested that clicking the gap or date would open the post. Tinting the row only when a link is hovered or focused preserves separate destinations for titles and tags. |
+| Keep the Contents fade behind the links. | The [scroll cue](design-evidence/cycle-78/390-light-contents.webp) leaves text, the active marker and focus rings fully opaque. It clears when the last row comes into view. |
+
+## Cycle 77 · Right-edge code fade
+
+| Decision | Reason |
+| --- | --- |
+| Retire the [black and gray background shadows](design-evidence/cycle-76/README.md). | They changed the panel while leaving the letters to cut off abruptly. The [new mask](design-evidence/cycle-77/README.md) fades the last 28px of text into the panel in each theme. |
+| Keep the fade on the code element and narrow it as the reader approaches the end. | This keeps the header, copy control and scrollbar clear. Short commands and the final column retain full contrast. |
+
 ## Cycle 75 · Article images and missing pages
 
 | Decision | Reason |

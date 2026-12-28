@@ -225,7 +225,7 @@ plugins:
   - source: "@quartz-community/recent-notes"
     enabled: true
     options:
-      title: Recent blog posts
+      title: Recent posts
       limit: 3
       showTags: false
     layout:

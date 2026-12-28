@@ -1,3 +1,4 @@
+import { unescapeHTML } from "@quartz-community/utils/escape"
 import { mobileLayoutQuery } from "../mediaQueries"
 import { prepareImageViewer, prepareMermaidViewer, watchDiagramPreviews } from "./mermaidViewer"
 
@@ -262,6 +263,33 @@ function watchExplorer(list: HTMLElement, signal: AbortSignal) {
   })
 }
 
+function resultKind(slug: string) {
+  if (slug.endsWith("/index")) return "Folder"
+  if (slug.startsWith("tags/")) return "Tag"
+  if (slug.startsWith("blog/")) return "Blog"
+  if (slug.startsWith("projects/")) return "Project"
+  if (slug.startsWith("certifications/")) return "Certification"
+  return "Page"
+}
+
+function prepareResult(item: Element) {
+  const title = item.querySelector(".card-title")
+  if (!title || item.querySelector(".result-kind")) return
+  const kind = document.createElement("span")
+  kind.className = "result-kind"
+  kind.textContent = resultKind(item.id)
+  title.after(kind)
+
+  // The index escapes excerpts before Search escapes them again. Decode one layer
+  // in text nodes only, keeping code as text and preserving the plugin's match spans.
+  const excerpt = item.querySelector(".card-description")
+  if (!excerpt?.textContent?.includes("&")) return
+  const walker = document.createTreeWalker(excerpt, NodeFilter.SHOW_TEXT)
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (node instanceof Text) node.data = node.data.replace(/&(?:\w+|#\d+);/g, unescapeHTML)
+  }
+}
+
 function watchSearchChoices(
   container: HTMLElement,
   input: HTMLInputElement,
@@ -271,12 +299,42 @@ function watchSearchChoices(
   input.setAttribute("role", "combobox")
   input.setAttribute("aria-autocomplete", "list")
 
+  // Quartz selects on mouseover. Scrolling the active row into view can move
+  // a different row under a stationary pointer and undo the keyboard selection.
+  let navigating = false
+  let pointerX = -1
+  let pointerY = -1
+  input.addEventListener(
+    "keydown",
+    (event) => {
+      if (["ArrowDown", "ArrowUp", "Tab"].includes(event.key)) navigating = true
+    },
+    { signal },
+  )
+  function trackPointer(event: MouseEvent) {
+    if (event.clientX !== pointerX || event.clientY !== pointerY) {
+      pointerX = event.clientX
+      pointerY = event.clientY
+      navigating = false
+    } else if (
+      navigating &&
+      event.type === "mouseover" &&
+      event.target instanceof Element &&
+      event.target.closest(".results-container .result-card")
+    ) {
+      event.stopPropagation()
+    }
+  }
+  container.addEventListener("mousemove", trackPointer, { signal })
+  container.addEventListener("mouseover", trackPointer, { capture: true, signal })
+
   function updateOptions(list: HTMLElement | null, suffix: string, activeClass: string) {
     if (!list) return
     list.id ||= id + suffix
     let selection: string | undefined
     for (const [index, item] of Array.from(list.children).entries()) {
       // Search uses the result link's original slug ID for previewing and opening the page.
+      if (item.matches("a.result-card[href]")) prepareResult(item)
       item.id ||= list.id + "-" + index
       item.setAttribute("role", "option")
       const selected = item.classList.contains(activeClass)
@@ -357,9 +415,17 @@ function watchCalloutSearchMatches(signal: AbortSignal) {
 function prepareSearch(container: HTMLElement, id: string, signal: AbortSignal) {
   const space = container.querySelector<HTMLElement>(".search-space")
   const input = space?.querySelector<HTMLInputElement>(".search-bar")
-  if (!input) return
+  if (!space || !input) return
   watchSearchChoices(container, input, id, signal)
   watchDiagramPreviews(container, signal)
+  const shortcuts = document.createElement("div")
+  shortcuts.className = "search-shortcuts"
+  shortcuts.innerHTML = `
+    <span><kbd>↑</kbd> <kbd>↓</kbd> Select</span>
+    <span><kbd>Enter</kbd> Open</span>
+    <span><kbd>Esc</kbd> Close</span>`
+  space.append(shortcuts)
+
   const close = document.createElement("button")
   close.type = "button"
   close.className = "search-close"
@@ -427,6 +493,7 @@ function prepareSearch(container: HTMLElement, id: string, signal: AbortSignal) 
   observer.observe(container, { attributeFilter: ["class"] })
   signal.addEventListener("abort", () => {
     observer.disconnect()
+    shortcuts.remove()
     close.remove()
     container.style.removeProperty("--search-viewport-height")
   })

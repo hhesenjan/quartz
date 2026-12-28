@@ -42,7 +42,7 @@ test("Recent Notes shows the three latest listed Blog releases with their releas
     page("blog/third", "2011-01-01"),
     page("blog/index", "2019-01-01"),
     page("blog/subfolder/index", "2019-02-01"),
-    page("projects/elsewhere", "2019-03-01"),
+    page("certifications/elsewhere", "2019-03-01"),
     { ...page("blog/hidden", "2019-04-01"), unlisted: true },
     page("blog/scheduled", "2018-01-01", "2999-01-01"),
   ])
@@ -53,6 +53,19 @@ test("Recent Notes shows the three latest listed Blog releases with their releas
   assert.deepEqual(
     [...html.matchAll(/datetime="([^T]+)T/g)].map((m) => m[1]),
     ["2013-02-01", "2012-01-01", "2011-01-01"],
+  )
+})
+
+test("Blog and Projects share the three most recent posts in release order", () => {
+  const html = list([
+    page("blog/older", "2011-01-01"),
+    page("projects/systems/first", "2014-01-01"),
+    page("blog/second", "2013-01-01"),
+    page("projects/systems/third", "2012-01-01"),
+  ])
+  assert.deepEqual(
+    [...html.matchAll(/href="\.\/([^"]+)"/g)].map((m) => m[1]),
+    ["projects/systems/first", "blog/second", "projects/systems/third"],
   )
 })
 

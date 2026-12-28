@@ -1,4 +1,4 @@
-const tableCleanups = new Map<HTMLTableElement, () => void>()
+const scrollCleanups = new Map<HTMLElement, () => void>()
 const homeCertifications = 'body[data-slug="index"] main > article .certs-table-quartz'
 
 function rememberCertificationScroll() {
@@ -54,9 +54,41 @@ function rememberCertificationScroll() {
 
 rememberCertificationScroll()
 
-function watchTable(table: HTMLTableElement) {
-  if (tableCleanups.has(table) || !table.closest(".markdown-rendered")) return
+// Both tables and code scroll inside a narrower parent. In RTL the scroll
+// origin is the physical right edge. Allow for fractional offsets at zoom.
+function hiddenRight(container: HTMLElement) {
+  if (!container.clientWidth || container.scrollWidth <= container.clientWidth + 1) return 0
+  const hidden =
+    getComputedStyle(container).direction === "rtl"
+      ? -container.scrollLeft
+      : container.scrollWidth - container.clientWidth - container.scrollLeft
+  return hidden > 1 ? hidden : 0
+}
 
+function watchCode(code: HTMLElement) {
+  const pre = code.parentElement!
+  function update() {
+    const hidden = hiddenRight(pre)
+    pre.toggleAttribute("data-scroll-right", hidden > 0)
+    if (hidden) code.style.setProperty("--code-hidden-right", `${hidden}px`)
+    else code.style.removeProperty("--code-hidden-right")
+  }
+
+  // The viewport and the longest line can resize independently as fonts load.
+  const observer = new ResizeObserver(update)
+  observer.observe(pre)
+  observer.observe(code)
+  pre.addEventListener("scroll", update, { passive: true })
+  scrollCleanups.set(code, () => {
+    observer.disconnect()
+    pre.removeEventListener("scroll", update)
+    pre.removeAttribute("data-scroll-right")
+    code.style.removeProperty("--code-hidden-right")
+  })
+  update()
+}
+
+function watchTable(table: HTMLTableElement) {
   let container = table.parentElement!
   if (!container.classList.contains("table-container")) {
     // Search and popover content may supply raw HTML instead of the Quartz wrapper.
@@ -94,14 +126,9 @@ function watchTable(table: HTMLTableElement) {
       addAttribute("aria-label", table.caption?.textContent?.trim() || "Scrollable table")
     }
 
-    // Use scroll coordinates for both distances, including at fractional zoom.
-    // In RTL the scroll origin is the physical right edge.
-    const hidden =
-      getComputedStyle(container).direction === "rtl"
-        ? -container.scrollLeft
-        : container.scrollWidth - container.clientWidth - container.scrollLeft
-    container.toggleAttribute("data-scroll-right", hidden > 1)
-    if (hidden > 1) table.style.setProperty("--table-hidden-right", `${hidden}px`)
+    const hidden = hiddenRight(container)
+    container.toggleAttribute("data-scroll-right", hidden > 0)
+    if (hidden) table.style.setProperty("--table-hidden-right", `${hidden}px`)
     else table.style.removeProperty("--table-hidden-right")
   }
 
@@ -145,7 +172,7 @@ function watchTable(table: HTMLTableElement) {
   if (firstRow?.cells[0]) observer.observe(firstRow.cells[0])
   container.addEventListener("scroll", update, { passive: true })
   container.addEventListener("focusin", revealFocus)
-  tableCleanups.set(table, () => {
+  scrollCleanups.set(table, () => {
     observer.disconnect()
     container.removeEventListener("scroll", update)
     container.removeEventListener("focusin", revealFocus)
@@ -155,38 +182,45 @@ function watchTable(table: HTMLTableElement) {
   resize()
 }
 
-function discoverTables(node: Element) {
-  if (node instanceof HTMLTableElement) watchTable(node)
-  for (const table of node.querySelectorAll("table")) watchTable(table)
+function watchContent(content: HTMLElement) {
+  if (scrollCleanups.has(content) || !content.closest(".markdown-rendered")) return
+  if (content instanceof HTMLTableElement) watchTable(content)
+  else watchCode(content)
 }
 
-function prepareScrollableTables() {
+function discoverScrollers(node: HTMLElement) {
+  const selector = "table, pre > code:not(.mermaid)"
+  if (node.matches(selector)) watchContent(node)
+  for (const content of node.querySelectorAll<HTMLElement>(selector)) watchContent(content)
+}
+
+function prepareScrollers() {
   const changes = new MutationObserver((records) => {
-    for (const [table, clean] of tableCleanups) {
-      if (!table.isConnected) {
+    for (const [content, clean] of scrollCleanups) {
+      if (!content.isConnected) {
         clean()
-        tableCleanups.delete(table)
+        scrollCleanups.delete(content)
       }
     }
     for (const record of records) {
       for (const node of record.addedNodes) {
-        if (node instanceof HTMLElement && node.isConnected) discoverTables(node)
+        if (node instanceof HTMLElement && node.isConnected) discoverScrollers(node)
       }
     }
   })
-  discoverTables(document.body)
+  discoverScrollers(document.body)
   changes.observe(document.body, { childList: true, subtree: true })
   return () => {
     changes.disconnect()
-    for (const clean of tableCleanups.values()) clean()
-    tableCleanups.clear()
+    for (const clean of scrollCleanups.values()) clean()
+    scrollCleanups.clear()
   }
 }
 
-let cleanupTables: (() => void) | undefined
-function setupTables() {
-  cleanupTables?.()
-  cleanupTables = prepareScrollableTables()
+let cleanupScrollers: (() => void) | undefined
+function setupScrollers() {
+  cleanupScrollers?.()
+  cleanupScrollers = prepareScrollers()
 }
-document.addEventListener("nav", setupTables)
-document.addEventListener("render", setupTables)
+document.addEventListener("nav", setupScrollers)
+document.addEventListener("render", setupScrollers)
