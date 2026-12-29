@@ -120,7 +120,8 @@ plugins:
     enabled: true
     options:
       enableSiteMap: true
-      enableRSS: true
+      # The site RSS emitter filters releases before applying the feed limit.
+      enableRSS: false
   - source: "@quartz-community/favicon"
     enabled: true
   - source: "@quartz-community/og-image"

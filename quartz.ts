@@ -5,6 +5,7 @@ import { visit } from "unist-util-visit"
 import type { GraphOptions } from "@quartz-community/graph/components"
 import { byDateAndAlphabetical, getDate } from "@quartz-community/utils"
 import type { QuartzEmitterPluginInstance } from "./quartz/plugins/types"
+import { rss } from "./quartz/plugins/emitters/rss"
 import type { ProcessedContent } from "./quartz/plugins/vfile"
 import { calloutDisclosures } from "./quartz/plugins/transformers/calloutDisclosures"
 import { imageDimensions } from "./quartz/plugins/transformers/imageDimensions"
@@ -12,7 +13,8 @@ import { loadQuartzConfig, loadQuartzLayout } from "./quartz/plugins/loader/conf
 import type { ExplorerOptions } from "./.quartz/plugins"
 import graphScript from "./quartz/components/scripts/graph.inline"
 import { componentRegistry } from "./quartz/components/registry"
-import { RecentBlogPosts, releasedBlogPosts } from "./quartz/components/RecentBlogPosts"
+import { RecentBlogPosts } from "./quartz/components/RecentBlogPosts"
+import { releasedPosts } from "./quartz/util/releasedPosts"
 import type { QuartzComponent, QuartzComponentConstructor } from "./quartz/components/types"
 
 componentRegistry.register("@quartz-community/recent-notes", RecentBlogPosts, "site")
@@ -71,6 +73,7 @@ const siteGraph: QuartzComponentConstructor<GraphOptions> = (options: GraphOptio
 // loadQuartzConfig builds its page dispatcher with the layout as it loads.
 componentRegistry.register("@quartz-community/graph", siteGraph, "site")
 const config = await loadQuartzConfig()
+config.plugins.emitters.push(rss)
 config.plugins.transformers.push(calloutDisclosures, imageDimensions, {
   name: "PlainTextCodeBlocks",
   markdownPlugins: () => [
@@ -93,7 +96,7 @@ for (const [name, entry] of componentRegistry.getAll()) {
 // Every page with Explorer displays the same releases. Compare only the inputs
 // shown by Recent Notes so ordinary content edits keep Quartz's incremental path.
 function releaseMetadata(content: ProcessedContent[]) {
-  const posts = releasedBlogPosts(content.map(([, file]) => file.data))
+  const posts = releasedPosts(content.map(([, file]) => file.data))
   return JSON.stringify(
     posts
       .sort(byDateAndAlphabetical())
@@ -123,7 +126,7 @@ if (pageDispatcher?.partialEmit) {
   }
 }
 
-// Keep the standard content index, RSS, and sitemap, and expose creation dates
+// Keep the standard content index and sitemap, and expose creation dates
 // to browser components such as Explorer. Wrap both full and preview builds.
 const contentIndex = config.plugins.emitters.find((plugin) => plugin.name === "ContentIndex")
 if (!contentIndex) throw new Error("Explorer date sorting requires the ContentIndex plugin")
